@@ -1899,7 +1899,7 @@ static void DemoWindowWidgetsImages()
         // So with the DirectX11 backend, you call ImGui::Image() with a 'ID3D11ShaderResourceView*' cast to ImTextureID.
         // - If you decided that ImTextureID = MyEngineTexture*, then you can pass your MyEngineTexture* pointers
         //   to ImGui::Image(), and gather width/height through your own functions, etc.
-        // - You can use ShowMetricsWindow() to inspect the draw data that are being passed to your renderer,
+        // - You can use ShowMetricsWindow() to inspect the Draw data that are being passed to your renderer,
         //   it will help you debug issues if you are confused about it.
         // - Consider using the lower-level ImDrawList::AddImage() API, via ImGui::GetWindowDrawList()->AddImage().
         // - Read https://github.com/ocornut/imgui/blob/master/docs/FAQ.md
@@ -8987,7 +8987,7 @@ void ImGui::ShowStyleEditor(ImGuiStyle* ref)
             if (style.CurveTessellationMaxError < 0.10f)
                 style.CurveTessellationMaxError = 0.10f;
 
-            // When editing the "Circle Segment Max Error" value, draw a preview of its effect on auto-tessellated circles.
+            // When editing the "Circle Segment Max Error" value, Draw a preview of its effect on auto-tessellated circles.
             DragFloat("Circle Tessellation Max Error", &style.CircleTessellationMaxError , 0.005f, 0.10f, 5.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
             const bool show_samples = IsItemActive();
             if (show_samples)
@@ -9844,7 +9844,7 @@ struct ExampleAppPropertyEditor
     {
         IMGUI_DEMO_MARKER("Examples/Property editor");
 
-        // Left side: draw tree
+        // Left side: Draw tree
         // - Currently using a table to benefit from RowBg feature
         // - Our tree node are all of equal height, facilitating the use of a clipper.
         if (ImGui::BeginChild("##tree", ImVec2(300, 0), ImGuiChildFlags_ResizeX | ImGuiChildFlags_Borders | ImGuiChildFlags_NavFlattened))
@@ -9870,7 +9870,7 @@ struct ExampleAppPropertyEditor
         }
         ImGui::EndChild();
 
-        // Right side: draw properties
+        // Right side: Draw properties
         ImGui::SameLine();
 
         ImGui::BeginGroup(); // Lock X position
@@ -9945,7 +9945,7 @@ struct ExampleAppPropertyEditor
         return node->Parent->Parent != NULL || Filter.PassFilter(node->Name);
     }
 
-    // Basic version, recursive. This is how you would generally draw a tree.
+    // Basic version, recursive. This is how you would generally Draw a tree.
     // - Simple but going to be noticeably costly if you have a large amount of nodes as DrawTreeNode() is called for all of them.
     // - On my desktop PC (2020), for 10K nodes in an optimized build this takes ~1.2 ms
     // - Unlike arrays or grids which are very easy to clip, trees are currently more difficult to clip.
@@ -10036,7 +10036,7 @@ struct ExampleAppPropertyEditor
         tree_flags |= ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick; // Standard opening mode as we are likely to want to add selection afterwards
         tree_flags |= ImGuiTreeNodeFlags_NavLeftJumpsToParent;  // Left arrow support
         tree_flags |= ImGuiTreeNodeFlags_SpanFullWidth;         // Span full width for easier mouse reach
-        tree_flags |= ImGuiTreeNodeFlags_DrawLinesToNodes;      // Always draw hierarchy outlines
+        tree_flags |= ImGuiTreeNodeFlags_DrawLinesToNodes;      // Always Draw hierarchy outlines
         if (node == SelectedNode)
             tree_flags |= ImGuiTreeNodeFlags_Selected;          // Draw selection highlight
         if (node->Childs.Size == 0)
@@ -10411,7 +10411,7 @@ static void ShowExampleAppWindowTitles(bool*)
 // - Pixel Perfect Anti-aliased Rendering: https://github.com/ocornut/imgui/wiki/Pixel-Perfect-Rendering
 // - How Anti-aliased Polyline Rendering is Implemented: https://github.com/ocornut/imgui/wiki/Polyline-Rendering
 
-// Demonstrate using the low-level ImDrawList to draw custom shapes.
+// Demonstrate using the low-level ImDrawList to Draw custom shapes.
 static void ShowExampleAppCustomRendering(bool* p_open)
 {
     if (!ImGui::Begin("Example: Custom rendering", p_open))
@@ -10808,7 +10808,7 @@ static void ShowExampleAppCustomRendering(bool* p_open)
         }
 
         // Demonstrate out-of-order rendering via channels splitting
-        // We use functions in ImDrawList as each draw list contains a convenience splitter,
+        // We use functions in ImDrawList as each Draw list contains a convenience splitter,
         // but you can also instantiate your own ImDrawListSplitter if you need to nest them.
         if (ImGui::BeginTabItem("Draw Channels"))
         {
@@ -10828,8 +10828,8 @@ static void ShowExampleAppCustomRendering(bool* p_open)
                 ImGui::Text("Red shape is drawn after, into channel 0: appears in back");
                 ImVec2 p1 = ImGui::GetCursorScreenPos();
 
-                // Create 2 channels and draw a Blue shape THEN a Red shape.
-                // You can create any number of channels. Tables API use 1 channel per column in order to better batch draw calls.
+                // Create 2 channels and Draw a Blue shape THEN a Red shape.
+                // You can create any number of channels. Tables API use 1 channel per column in order to better batch Draw calls.
                 draw_list->ChannelsSplit(2);
                 draw_list->ChannelsSetCurrent(1);
                 draw_list->AddRectFilled({ p1.x, p1.y }, { p1.x + 50, p1.y + 50 }, IM_COL32(0, 0, 255, 255)); // Blue
@@ -10837,7 +10837,7 @@ static void ShowExampleAppCustomRendering(bool* p_open)
                 draw_list->AddRectFilled({ p1.x + 25, p1.y + 25 }, { p1.x + 75, p1.y + 75 }, IM_COL32(255, 0, 0, 255)); // Red
 
                 // Flatten/reorder channels. Red shape is in channel 0 and it appears below the Blue shape in channel 1.
-                // This works by copying draw indices only (vertices are not copied).
+                // This works by copying Draw indices only (vertices are not copied).
                 draw_list->ChannelsMerge();
                 ImGui::Dummy({ 75, 75 });
                 ImGui::Text("After reordering, contents of channel 0 appears below channel 1.");
