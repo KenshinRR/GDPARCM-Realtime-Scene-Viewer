@@ -4,6 +4,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <iostream>
+#include "User Interface/Include/UIHandler.h"
 
 #include <iostream>
 #include <string>
@@ -899,6 +901,8 @@ int main(void)
     //same as Cfinal = Cf(Af) + Cb(1 - Af)
 
     /* Loop until the user closes the window */
+    UIHandler* ui = new UIHandler(window);
+
     while (!glfwWindowShouldClose(window))
     {
         //set time so that movement is uniform for all devices if needed
@@ -1044,6 +1048,14 @@ int main(void)
     }
 
    /* glDeleteBuffers(1, &EBO);*/
+        ui->Draw();
+
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
+
+    ui->ShutDown();
+
     glfwTerminate();
     return 0;
 }
