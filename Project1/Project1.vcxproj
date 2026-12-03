@@ -118,7 +118,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external\imgui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external\imgui\include;$(ProjectDir)external</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -152,6 +152,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="DirectionLight.cpp" />
     <ClCompile Include="external\glad\src\glad.c" />
     <ClCompile Include="external\IMGUI\src\imgui.cpp" />
     <ClCompile Include="external\IMGUI\src\imgui_demo.cpp" />
@@ -160,12 +162,21 @@
     <ClCompile Include="external\IMGUI\src\imgui_impl_opengl3.cpp" />
     <ClCompile Include="external\IMGUI\src\imgui_tables.cpp" />
     <ClCompile Include="external\IMGUI\src\imgui_widgets.cpp" />
+    <ClCompile Include="Light.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Model3D.cpp" />
+    <ClCompile Include="OrthoCamera.cpp" />
+    <ClCompile Include="PerspectiveCamera.cpp" />
+    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PointLight.cpp" />
+    <ClCompile Include="Shader.cpp" />
     <ClCompile Include="User Interface\Source\TestUI.cpp" />
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Camera.h" />
+    <ClInclude Include="DirectionLight.h" />
     <ClInclude Include="external\IMGUI\include\imconfig.h" />
     <ClInclude Include="external\IMGUI\include\imgui.h" />
     <ClInclude Include="external\IMGUI\include\imgui_impl_glfw.h" />
@@ -175,9 +186,29 @@
     <ClInclude Include="external\IMGUI\include\imstb_rectpack.h" />
     <ClInclude Include="external\IMGUI\include\imstb_textedit.h" />
     <ClInclude Include="external\IMGUI\include\imstb_truetype.h" />
+    <ClInclude Include="Light.h" />
+    <ClInclude Include="Model3D.h" />
+    <ClInclude Include="OrthoCamera.h" />
+    <ClInclude Include="PerspectiveCamera.h" />
+    <ClInclude Include="Player.h" />
+    <ClInclude Include="PointLight.h" />
+    <ClInclude Include="Shader.h" />
+    <ClInclude Include="stb_image.h" />
+    <ClInclude Include="tiny_obj_loader.h" />
     <ClInclude Include="User Interface\Include\TestUI.h" />
     <ClInclude Include="User Interface\Include\UI.h" />
     <ClInclude Include="User Interface\Include\UIHandler.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="imgui.ini" />
+    <None Include="Shaders\mainObj.frag" />
+    <None Include="Shaders\mainObj.vert" />
+    <None Include="Shaders\sample.frag" />
+    <None Include="Shaders\sample.vert" />
+    <None Include="Shaders\ship.frag" />
+    <None Include="Shaders\ship.vert" />
+    <None Include="Shaders\skybox.frag" />
+    <None Include="Shaders\skybox.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
