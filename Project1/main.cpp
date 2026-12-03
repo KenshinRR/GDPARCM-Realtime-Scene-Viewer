@@ -2,6 +2,7 @@
 #include <GLFW/glfw3.h>
 
 #include <iostream>
+#include "User Interface/Include/UIHandler.h"
 
 int main()
 {
@@ -27,13 +28,19 @@ int main()
 
     std::cout << glGetString(GL_VERSION) << std::endl;
 
+    UIHandler* ui = new UIHandler(window);
+
     while (!glfwWindowShouldClose(window))
     {
         glClear(GL_COLOR_BUFFER_BIT);
 
+        ui->Draw();
+
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+
+    ui->ShutDown();
 
     glfwTerminate();
 }
