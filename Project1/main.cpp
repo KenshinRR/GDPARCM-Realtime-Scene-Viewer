@@ -749,6 +749,7 @@ int main()
     glBlendFunc(GL_SRC_ALPHA, //source factor or foreground layer
         GL_ONE_MINUS_SRC_ALPHA); //destination factor or background layer
     //same as Cfinal = Cf(Af) + Cb(1 - Af)
+
     UIHandler* ui = new UIHandler(window);
 
     while (!glfwWindowShouldClose(window))
@@ -816,6 +817,8 @@ int main()
         pointLight.attachSpecifics(main_object->getShader());
 
         main_object->draw();
+
+        ui->Draw();
 
         /* Swap front and back buffers */
         glfwSwapBuffers(window);
