@@ -78,9 +78,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-
-      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm;$(ProjectDir)external\imgui\include</AdditionalIncludeDirectories>
-
+      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -101,7 +99,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm;$(ProjectDir)external\imgui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -120,7 +118,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm;$(ProjectDir)external\imgui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -141,7 +139,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm;$(ProjectDir)external\imgui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\glfw\include;$(ProjectDir)external\glad\include;$(ProjectDir)external;$(ProjectDir)external\glm</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -195,31 +193,6 @@
     <None Include="Shaders\skybox.frag" />
     <None Include="Shaders\skybox.vert" />
     <None Include="Shaders\vertShader.vert" />
-    <ClCompile Include="external\IMGUI\src\imgui.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_demo.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_draw.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_impl_glfw.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_impl_opengl3.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_tables.cpp" />
-    <ClCompile Include="external\IMGUI\src\imgui_widgets.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="User Interface\Source\TestUI.cpp" />
-    <ClCompile Include="User Interface\Source\UI.cpp" />
-    <ClCompile Include="User Interface\Source\UIHandler.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="external\IMGUI\include\imconfig.h" />
-    <ClInclude Include="external\IMGUI\include\imgui.h" />
-    <ClInclude Include="external\IMGUI\include\imgui_impl_glfw.h" />
-    <ClInclude Include="external\IMGUI\include\imgui_impl_opengl3.h" />
-    <ClInclude Include="external\IMGUI\include\imgui_impl_opengl3_loader.h" />
-    <ClInclude Include="external\IMGUI\include\imgui_internal.h" />
-    <ClInclude Include="external\IMGUI\include\imstb_rectpack.h" />
-    <ClInclude Include="external\IMGUI\include\imstb_textedit.h" />
-    <ClInclude Include="external\IMGUI\include\imstb_truetype.h" />
-    <ClInclude Include="User Interface\Include\TestUI.h" />
-    <ClInclude Include="User Interface\Include\UI.h" />
-    <ClInclude Include="User Interface\Include\UIHandler.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
