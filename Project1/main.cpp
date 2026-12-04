@@ -32,6 +32,8 @@
 #include "User Interface/Include/UIHandler.h"
 #include "Networking/NetworkClient.h"
 #include "../Common/NetworkProtocol.h"
+#include <vector>
+#include "../Common/NetworkSceneData.h"
 #include <fstream>
 
 //general movement
@@ -658,64 +660,40 @@ int main()
     }
 
     // Receive server response
-    MessageType responseType;
-    std::string response;
+   // Receive scene data from server
+    std::vector<NetworkSceneData> receivedScenes;
 
-    if (!client.ReceiveMessage(responseType, response))
+    if (!client.ReceiveSceneData(receivedScenes))
     {
         client.Shutdown();
         glfwTerminate();
         return -1;
     }
 
-    // Verify response type
-    if (responseType != MessageType::MODEL_DATA)
+    // Display received scene information
+    for (const NetworkSceneData& scene : receivedScenes)
     {
-        std::cout << "Unexpected server response type!\n";
+        std::cout << "\nScene ID: " << scene.sceneID << "\n";
+        std::cout << "Brightness: " << scene.brightness << "\n";
+        std::cout << "Number of models: "
+            << scene.models.size() << "\n";
 
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
+        for (const NetworkModelData& model : scene.models)
+        {
+            std::cout << "Model path: " << model.modelPath << "\n";
+            std::cout << "Texture path: " << model.texturePath << "\n";
+
+            std::cout << "Position: "
+                << model.positionX << ", "
+                << model.positionY << ", "
+                << model.positionZ << "\n";
+
+            std::cout << "Scale: "
+                << model.scaleX << ", "
+                << model.scaleY << ", "
+                << model.scaleZ << "\n";
+        }
     }
-
-    // Save received OBJ file receviving
-    std::ofstream outputFile(
-        "Received/DualStriker.obj",
-        std::ios::binary
-    );
-
-    if (!outputFile.is_open())
-    {
-        std::cout << "Failed to create received OBJ file!\n";
-
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }
-
-    // Write received data into the file
-    outputFile.write(
-        response.data(),
-        static_cast<std::streamsize>(response.size())
-    );
-
-    if (!outputFile)
-    {
-        std::cout << "Failed to write OBJ data!\n";
-
-        outputFile.close();
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }
-
-    outputFile.close();
-
-    std::cout << "DualStriker.obj received and saved successfully!\n";
-    std::cout << "Saved bytes: " << response.size() << std::endl;
-
-    // Close network connection
-    client.Shutdown();
 
 
 ////////////////////////////////////
