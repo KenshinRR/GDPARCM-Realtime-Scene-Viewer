@@ -7,7 +7,7 @@
 #include "../Common/NetworkSceneSerializer.h"
 #include "../Common/NetworkProtocol.h"
 
-//#include "SceneInitializer.h"
+#include "SceneInitializer.h"
 
 #include <fstream>
 using namespace std;
@@ -135,8 +135,8 @@ bool Server::Start()
     cout << "Server is now listening for clients!\n";
 
     //cout << "Initializing the models!\n";
-    //SceneInitializer sceneIni;
-    //sceneIni.RunInialization();
+    SceneInitializer sceneIni;
+    sceneIni.RunInialization();
 
     // Initialize test scene data
     scenes.clear();
