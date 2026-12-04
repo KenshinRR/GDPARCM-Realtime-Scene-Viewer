@@ -12,6 +12,9 @@
 #include <cmath>
 #include <vector>
 
+#include <mutex>
+#include <thread>
+
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
@@ -21,8 +24,6 @@
 #include "Model3D.h"
 
 #include "Shader.h"
-
-#include "SceneData.hpp"
 
 GLuint SceneInitializer::createTexture(const char* fileName)
 {
@@ -384,7 +385,7 @@ void SceneInitializer::InitializeContext()
 
 }
 
-void SceneInitializer::InitializeScene()
+void SceneInitializer::InitializeScene_1()
 {
     std::cout << "Loading Objects!\n";
     //      LOADING THE OBJECTS
@@ -475,6 +476,9 @@ void SceneInitializer::RunInialization()
     InitializeContext();
 
     // Threads
+    // 
+    // Create worker thread to process this particle's run function
+    //worker = std::thread()
 }
 
 void SceneInitializer::Stop()
@@ -490,7 +494,7 @@ void SceneInitializer::Stop()
     }
 }
 
-std::vector<SceneData*> SceneInitializer::getSceneData()
+std::vector<SceneData> SceneInitializer::getSceneData()
 {
     return sceneDatas;
 }
