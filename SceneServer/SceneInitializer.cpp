@@ -25,8 +25,6 @@
 
 #include "Shader.h"
 
-#include "SceneData.hpp"
-
 GLuint SceneInitializer::createTexture(const char* fileName)
 {
     int img_width, img_height, colorChannels;
@@ -387,7 +385,7 @@ void SceneInitializer::InitializeContext()
 
 }
 
-void SceneInitializer::InitializeScene()
+void SceneInitializer::InitializeScene_1()
 {
     std::cout << "Loading Objects!\n";
     //      LOADING THE OBJECTS
