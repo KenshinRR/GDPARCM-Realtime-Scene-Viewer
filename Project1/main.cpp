@@ -77,11 +77,32 @@ float brightness = 0.5f;
 float height = 1280.f;
 float width = 1280.f;
 
+// mouse
+bool rightMouseButton = false;
+
 //      CAMERA
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 
+void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
+    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
+        rightMouseButton = true;
+        firstMouse = true;
+        //set cursor to NONEXISTANT and make mouse events be called
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+    else if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
+        rightMouseButton = false;
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+}
+
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 {
+
+    if (!rightMouseButton) {
+        return;
+    }
+
     float xpos = (float)xposIn;
     float ypos = (float)yposIn;
 
@@ -232,50 +253,7 @@ void useTexture(GLuint shaderProg, GLuint texture) {
     glUniform1i(mainObjtex0Address, 0);
 }
 
-void useNormTexture(GLuint shaderProg, GLuint texture) {
-    glActiveTexture(GL_TEXTURE1);
-    GLuint mainObjNORMtex0Address = glGetUniformLocation(shaderProg, "norm_tex");
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(mainObjNORMtex0Address, 1);
-}
 
-
-GLuint createNormTexture(const char* fileName) {
-    int img_width_map, img_height_map, colorChannels_map;
-
-    unsigned char* tex_bytes_norm = stbi_load(
-        fileName,
-        &img_width_map,
-        &img_height_map,
-        &colorChannels_map,
-        0
-    );
-
-    GLuint norm_tex;
-
-    glGenTextures(1, &norm_tex);
-
-    glActiveTexture(GL_TEXTURE1);
-
-    glBindTexture(GL_TEXTURE_2D, norm_tex);
-
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-
-    glTexImage2D(GL_TEXTURE_2D,
-        0,
-        GL_RGB,
-        img_width_map,
-        img_height_map,
-        0,
-        GL_RGB,
-        GL_UNSIGNED_BYTE,
-        tex_bytes_norm);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(tex_bytes_norm);
-
-    return norm_tex;
-}
 
 std::vector<GLfloat> getFullVertexData(std::string fileName) {
     std::string path = fileName;
@@ -543,7 +521,7 @@ int main()
     }
 
     GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
-    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+   
 
 
     //getting the paths of obj files
@@ -600,12 +578,9 @@ int main()
 
     /////////////////////////////////////////////////////////////////////////////////////
 
-    //set cursor to NONEXISTANT and make mouse events be called
-    //glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_CAPTURED);
+
     glfwSetCursorPosCallback(window, mouse_callback);
-
-
-
+    glfwSetMouseButtonCallback(window, on_mouse_click);
 
 
     //SET BINDINGS TO NULL
@@ -707,10 +682,6 @@ int main()
     std::cout << "Server response: " << response << std::endl;
 
 ////////////////////////////////////
-
-
-
-
 
 
     UIHandler* ui = new UIHandler(window);
