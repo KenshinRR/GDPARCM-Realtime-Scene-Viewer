@@ -1,0 +1,18 @@
+#pragma once
+
+#include "NetworkSceneData.h"
+
+#include <string>
+#include <vector>
+#include <cstdint>
+
+class NetworkSceneSerializer
+{
+public:
+    static std::vector<char> Serialize(const NetworkSceneData& scene);
+
+    static bool Deserialize(
+        const std::vector<char>& data,
+        NetworkSceneData& scene
+    );
+};

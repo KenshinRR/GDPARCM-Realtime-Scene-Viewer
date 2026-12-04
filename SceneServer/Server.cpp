@@ -4,9 +4,10 @@
 #include <string>
 #include <cstdint>
 #include <ws2tcpip.h>
+#include "../Common/NetworkSceneSerializer.h"
 #include "../Common/NetworkProtocol.h"
 
-#include "SceneInitializer.h"
+//#include "SceneInitializer.h"
 
 #include <fstream>
 using namespace std;
@@ -31,44 +32,6 @@ namespace
 
             totalSent += bytesSent;
         }
-
-        return true;
-    }
-
-    bool ReadFile(const std::string& filePath, std::string& fileData)
-    {
-        std::ifstream file(filePath, std::ios::binary);
-
-        if (!file.is_open())
-        {
-            std::cout << "Failed to open file: "
-                << filePath << "\n";
-            return false;
-        }
-
-        file.seekg(0, std::ios::end);
-        std::streamsize fileSize = file.tellg();
-
-        if (fileSize < 0 ||
-            static_cast<std::uint64_t>(fileSize) > MAX_MESSAGE_SIZE)
-        {
-            std::cout << "Invalid or oversized file!\n";
-            return false;
-        }
-
-        file.seekg(0, std::ios::beg);
-
-        fileData.resize(static_cast<std::size_t>(fileSize));
-
-        if (fileSize > 0 && !file.read(fileData.data(), fileSize))
-        {
-            std::cout << "Failed to read file contents!\n";
-            fileData.clear();
-            return false;
-        }
-
-        std::cout << "File read successfully: "
-            << fileSize << " bytes\n";
 
         return true;
     }
@@ -171,10 +134,33 @@ bool Server::Start()
 
     cout << "Server is now listening for clients!\n";
 
-    cout << "Initializing the models!\n";
-    SceneInitializer sceneIni;
-    sceneIni.RunInialization();
+    //cout << "Initializing the models!\n";
+    //SceneInitializer sceneIni;
+    //sceneIni.RunInialization();
 
+    // Initialize test scene data
+    scenes.clear();
+
+    NetworkSceneData scene;
+    scene.sceneID = 1;
+    scene.brightness = 0.5f;
+
+    NetworkModelData model;
+    model.modelPath = "Project1/3D/DualStriker.obj";
+    model.texturePath = "Project1/3D/DualStriker.png";
+
+    model.positionX = -8.0f;
+    model.positionY = -5.0f;
+    model.positionZ = -10.0f;
+
+    model.scaleX = 0.1f;
+    model.scaleY = 0.1f;
+    model.scaleZ = 0.1f;
+
+    scene.models.push_back(model);
+    scenes.push_back(scene);
+
+    cout << "Scene metadata initialized!\n";
 
     return true;
 
@@ -267,75 +253,67 @@ void Server::HandleClient()
 
     cout << "Requested scene: " << message << endl;
 
-   
-    if (message != "1")
+
+    // test scene data//
+    // Serialize the server's scene list
+    std::vector<char> serializedData =
+        NetworkSceneSerializer::Serialize(scenes);
+
+    if (serializedData.empty())
     {
-        cout << "Unknown scene requested!\n";
+        cout << "Failed to serialize scene data!\n";
         return;
     }
-    // 1st step in sending
-	// Read OBJ file needed for the scene
-    string objData;
 
-    if (!ReadFile("Project1/3D/DualStriker.obj", objData))
-    {
-        cout << "Failed to load DualStriker.obj!\n";
-        return;
-    }
-    // 2nd step in sending
-    // Prepare MODEL_DATA response
-    MessageType responseType = MessageType::MODEL_DATA;
+    cout << "Scene data serialized successfully!\n";
+    cout << "Serialized size: " << serializedData.size() << " bytes\n";
 
-    // Convert message type to network byte order
-    //this is model data
+    // Prepare SCENE_INFO response
+    MessageType responseType = MessageType::SCENE_INFO;
+
     uint32_t networkResponseType = htonl(
         static_cast<uint32_t>(responseType)
     );
 
-
-    // Actually sendsd the thing to client starts here
     // Send response type
     if (!SendAll(
         clientSocket,
         reinterpret_cast<const char*>(&networkResponseType),
-        static_cast<int>(sizeof(networkResponseType))))
+        sizeof(networkResponseType)))
     {
         cout << "Failed to send response type!\n";
         return;
     }
 
-	// Calculate OBJ payload size (apaprently this is the size of the file)
-    //tell client what size to expect
-    uint32_t responseSize = static_cast<uint32_t>(objData.size());
+    // Prepare payload size
+    uint32_t responseSize =
+        static_cast<uint32_t>(serializedData.size());
 
-    // Convert payload size to network byte order
     uint32_t networkResponseSize = htonl(responseSize);
 
     // Send payload size
-    
     if (!SendAll(
         clientSocket,
         reinterpret_cast<const char*>(&networkResponseSize),
-        static_cast<int>(sizeof(networkResponseSize))))
+        sizeof(networkResponseSize)))
     {
         cout << "Failed to send response size!\n";
         return;
     }
 
-    // Send actual OBJ contents
-    //this sned all is the file transmission
-    if (responseSize > 0 &&
-        !SendAll(
-            clientSocket,
-            objData.data(),
-            static_cast<int>(responseSize)))
+    // Send serialized scene data
+    if (!SendAll(
+        clientSocket,
+        serializedData.data(),
+        static_cast<int>(responseSize)))
     {
-        cout << "Failed to send OBJ contents!\n";
+        cout << "Failed to send scene data!\n";
         return;
     }
 
-    cout << "DualStriker.obj sent successfully!\n";
+    cout << "Scene data sent successfully!\n";
     cout << "Transferred bytes: " << responseSize << endl;
+    ///////
 }
 
 

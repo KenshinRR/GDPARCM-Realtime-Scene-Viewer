@@ -3,6 +3,7 @@
 #include <cstdint>  
 #include <ws2tcpip.h>
 #include "../../Common/NetworkProtocol.h"
+#include "../../Common/NetworkSceneSerializer.h"
 
 using namespace std;
 
@@ -286,6 +287,80 @@ bool NetworkClient::ReceiveMessage(
     return true;
 }
 
+
+bool NetworkClient::ReceiveSceneData(
+    std::vector<NetworkSceneData>& scenes)
+{
+    // Receive message type
+    uint32_t networkType = 0;
+
+    if (!ReceiveAll(
+        clientSocket,
+        reinterpret_cast<char*>(&networkType),
+        sizeof(networkType)))
+    {
+        cout << "Failed to receive scene message type!\n";
+        return false;
+    }
+
+    uint32_t typeValue = ntohl(networkType);
+
+    // Validate response type
+    if (typeValue != static_cast<uint32_t>(MessageType::SCENE_INFO))
+    {
+        cout << "Expected SCENE_INFO response!\n";
+        return false;
+    }
+
+    // Receive payload size
+    uint32_t networkSize = 0;
+
+    if (!ReceiveAll(
+        clientSocket,
+        reinterpret_cast<char*>(&networkSize),
+        sizeof(networkSize)))
+    {
+        cout << "Failed to receive scene data size!\n";
+        return false;
+    }
+
+    uint32_t payloadSize = ntohl(networkSize);
+
+    // Validate payload size
+    if (payloadSize == 0 || payloadSize > MAX_MESSAGE_SIZE)
+    {
+        cout << "Invalid scene data size!\n";
+        return false;
+    }
+
+    // Receive serialized scene data
+    std::vector<char> serializedData(payloadSize);
+
+    if (!ReceiveAll(
+        clientSocket,
+        serializedData.data(),
+        static_cast<int>(payloadSize)))
+    {
+        cout << "Failed to receive serialized scene data!\n";
+        return false;
+    }
+
+    cout << "Serialized scene data received!\n";
+
+    // Convert received bytes back into scene data
+    if (!NetworkSceneSerializer::Deserialize(
+        serializedData,
+        scenes))
+    {
+        cout << "Failed to deserialize scene data!\n";
+        return false;
+    }
+
+    cout << "Scene data deserialized successfully!\n";
+    cout << "Number of scenes received: " << scenes.size() << "\n";
+
+    return true;
+}
 
 
 void NetworkClient::Shutdown()
