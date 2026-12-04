@@ -387,7 +387,99 @@ void SceneInitializer::InitializeContext()
 
 void SceneInitializer::InitializeScene_1()
 {
-    std::cout << "Loading Objects!\n";
+    std::cout << "Loading Scene 1!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT VARIABLES
+
+    glm::vec3 lightColor = glm::vec3(1, 1, 1);
+
+    float ambientStr = 0.5f;
+
+    glm::vec3 ambientColor = lightColor;
+
+    float specStr = 0.5f;
+
+    float specPhong = 16;
+
+    //      LIGHT
+    float brightness = 0.5f;
+    /*PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
+    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);*/
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 1", vecModels, brightness)
+        );
+
+        std::cout << "Loaded Scene 1\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_2()
+{
+    std::cout << "Loading Scene 2!\n";
     //      LOADING THE OBJECTS
         //textures
     std::vector<GLuint> vecTextures;
@@ -419,6 +511,8 @@ void SceneInitializer::InitializeScene_1()
     vecPaths.push_back("3D/Transtellar.obj");
     int posIndex = 0;
 
+    std::vector<Model3D*> vecModels;
+
     for (std::string path : vecPaths)
     {
         std::vector<GLfloat> fullVertexData = getFullVertexData(path);
@@ -445,53 +539,331 @@ void SceneInitializer::InitializeScene_1()
 
     //      OBJ CREATION
     //      OBJECTS VAO
-    std::cout << "Initializing object VAO!\n";
+    /*std::cout << "Initializing object VAO!\n";
     for (Model3D* model : vecModels)
     {
         model->initVAO();
-    };
-
-    //      LIGHT VARIABLES
-
-    glm::vec3 lightColor = glm::vec3(1, 1, 1);
-
-    float ambientStr = 0.5f;
-
-    glm::vec3 ambientColor = lightColor;
-
-    float specStr = 0.5f;
-
-    float specPhong = 16;
+    };*/
 
     //      LIGHT
     float brightness = 0.5f;
-    /*PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
-    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);*/
 
-    SceneData* sceneData = new SceneData(vecModels, brightness);
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 2", vecModels, brightness)
+        );
+
+        std::cout << "Loaded Scene 5\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_3()
+{
+    std::cout << "Loading Scene 3!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 3", vecModels, brightness)
+        );
+
+        std::cout << "Loaded Scene 3\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_4()
+{
+    std::cout << "Loading Scene 4!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 4", vecModels, brightness)
+        );
+
+        std::cout << "Loaded Scene 4\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_5()
+{
+    std::cout << "Loading Scene 5!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 5", vecModels, brightness)
+        );
+
+        std::cout << "Loaded Scene 5\n";
+    }
 }
 
 void SceneInitializer::RunInialization()
 {
     InitializeContext();
 
-    // Threads
-    // 
-    // Create worker thread to process this particle's run function
-    //worker = std::thread()
-}
+    std::vector<std::thread> workers;
 
-void SceneInitializer::Stop()
-{
-    if (running)
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_1,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_2,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_3,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_4,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_5,
+        this);
+
+    // Main thread waits here until all scene threads arrive.
+    loadBarrier.arrive_and_wait();
+
+    std::cout << "All scenes initialized.\n";
+
+    for (auto& worker : workers)
     {
-        running = false;
-
         if (worker.joinable())
         {
             worker.join();
         }
     }
+}
+
+void SceneInitializer::Stop()
+{
+    running = false;
 }
 
 std::vector<SceneData> SceneInitializer::getSceneData()
