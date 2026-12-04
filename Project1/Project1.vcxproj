@@ -123,7 +123,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ProjectDir)external\glfw\lib-vc2026</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
@@ -164,6 +164,7 @@
     <ClCompile Include="external\IMGUI\src\imgui_widgets.cpp" />
     <ClCompile Include="Light.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Networking\NetworkClient.cpp" />
     <ClCompile Include="Model3D.cpp" />
     <ClCompile Include="OrthoCamera.cpp" />
     <ClCompile Include="PerspectiveCamera.cpp" />
@@ -187,6 +188,7 @@
     <ClInclude Include="external\IMGUI\include\imstb_rectpack.h" />
     <ClInclude Include="external\IMGUI\include\imstb_textedit.h" />
     <ClInclude Include="external\IMGUI\include\imstb_truetype.h" />
+    <ClInclude Include="Networking\NetworkClient.h" />
     <ClInclude Include="Light.h" />
     <ClInclude Include="Model3D.h" />
     <ClInclude Include="OrthoCamera.h" />
