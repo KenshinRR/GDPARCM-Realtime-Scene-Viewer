@@ -31,8 +31,8 @@
 
 #include "User Interface/Include/UIHandler.h"
 #include "Networking/NetworkClient.h"
-#include <string>
 #include "../Common/NetworkProtocol.h"
+#include <fstream>
 
 //general movement
 // 
@@ -630,7 +630,6 @@ int main()
     // 
     // Create network client
 
-    // Create network client
     NetworkClient client;
 
     // Initialize Winsock
@@ -670,7 +669,7 @@ int main()
     }
 
     // Verify response type
-    if (responseType != MessageType::SCENE_INFO)
+    if (responseType != MessageType::MODEL_DATA)
     {
         std::cout << "Unexpected server response type!\n";
 
@@ -679,7 +678,45 @@ int main()
         return -1;
     }
 
-    std::cout << "Server response: " << response << std::endl;
+    // Save received OBJ file receviving
+    std::ofstream outputFile(
+        "Received/DualStriker.obj",
+        std::ios::binary
+    );
+
+    if (!outputFile.is_open())
+    {
+        std::cout << "Failed to create received OBJ file!\n";
+
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    // Write received data into the file
+    outputFile.write(
+        response.data(),
+        static_cast<std::streamsize>(response.size())
+    );
+
+    if (!outputFile)
+    {
+        std::cout << "Failed to write OBJ data!\n";
+
+        outputFile.close();
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    outputFile.close();
+
+    std::cout << "DualStriker.obj received and saved successfully!\n";
+    std::cout << "Saved bytes: " << response.size() << std::endl;
+
+    // Close network connection
+    client.Shutdown();
+
 
 ////////////////////////////////////
 
