@@ -6,6 +6,8 @@
 struct TestScene {
     std::string name;
     unsigned int thumbnailTexture = 0;
+    float progress = 0.0f;
+    bool sceneLoaded = false;
 };
 
 class SceneBarUI : public UI {
@@ -16,7 +18,7 @@ public:
 	void draw() override;
 private:
     std::vector<TestScene> _scenes;
-    int _activeScene = 0;
+    int _activeScene = -1;
 
     static unsigned int LoadTexture(const std::string& path);
 };

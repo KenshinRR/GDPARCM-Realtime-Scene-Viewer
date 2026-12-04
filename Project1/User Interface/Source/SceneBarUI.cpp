@@ -17,6 +17,8 @@ SceneBarUI::SceneBarUI() {
 		TestScene s;
 		s.name = "Scene " + std::to_string(i + 1);
 		s.thumbnailTexture = LoadTexture(paths[i]);
+		s.sceneLoaded = false;
+		s.progress = (i+1) / 5.0f;
 		_scenes.push_back(s);
 	}
 }
@@ -44,16 +46,42 @@ void SceneBarUI::draw() {
 
 		if (s.thumbnailTexture != 0) {
 			if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)s.thumbnailTexture, thumbnailSize,
-				ImVec2(0, 1), ImVec2(1, 0))){ }
+				ImVec2(0, 1), ImVec2(1, 0))){ 
 				_activeScene = i;
+			}
 		}
 		else {
-			if (ImGui::Button(s.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)))
+			if (ImGui::Button(s.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 				_activeScene = i;
+			}
+		}
+
+		if (i == _activeScene) {
+			ImVec2 min = ImGui::GetItemRectMin();
+			ImVec2 max = ImGui::GetItemRectMax();
+
+			ImGui::GetWindowDrawList()->AddRect(
+				ImVec2(min.x, min.y),
+				ImVec2(max.x, max.y),
+				IM_COL32(0, 200, 80, 255),
+				4.0f,
+				3.0f
+			);
 		}
 
 		ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
+		ImGui::ProgressBar(s.progress, ImVec2(thumbnailSize.x + 8, 8), "");
 		ImGui::PopStyleColor();
+
+		/*ImGui::BeginDisabled(!s.isLoaded);*/
+
+		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
+			if (i == _activeScene) {
+				std::cout << "Unload";
+				s.sceneLoaded = false;
+				_activeScene = -1;
+			}
+		}
 
 		ImGui::EndGroup();
 		ImGui::PopID();
