@@ -19,7 +19,6 @@
 #include "DirectionLight.h"
 
 #include "PerspectiveCamera.h"
-#include "OrthoCamera.h"
 
 #include "Player.h"
 
@@ -50,17 +49,18 @@ float lastFrame = 0.0f;
 float coolDown = 0.0f;
 
 //initialize camera vars
-glm::vec3 cameraPos = glm::vec3(0, 4, -8.f);
-glm::vec3 rdCamPos = glm::vec3(0.f, 0.f, 0.f);
-glm::vec3 brCamPos = glm::vec3(0.f, 10.f, 0.f);
+glm::vec3 cameraPos(0.0f, 0.5f, 0.0f);
+
+glm::vec3 Front(0.0f, 0.0f, -1.0f);
+glm::vec3 Right(1.0f, 0.0f, 0.0f);
 glm::vec3 WorldUp = glm::vec3(0, 1.0f, 0);
-glm::vec3 Front = glm::vec3(0, 0.0f, -1.0);
+
 //initialize for mouse movement
 bool firstMouse = true;
 float pitch = 0.0f;
 float yaw = -90.0f;
 
-int stateCam = 0;
+
 //for initial mouse movement
 float lastX = 400, lastY = 400;
 
@@ -74,52 +74,45 @@ float brightness = 0.5f;
 float height = 1280.f;
 float width = 1280.f;
 
-Player* P1;
 //      CAMERA
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 {
+    float xpos = (float)xposIn;
+    float ypos = (float)yposIn;
 
-    float xpos = static_cast<float>(xposIn);
-    float ypos = static_cast<float>(yposIn);
-    if (firstMouse) // for first mouse move
+    if (firstMouse)
     {
         lastX = xpos;
         lastY = ypos;
         firstMouse = false;
     }
-    // calculate offsets to add influence front
+
     float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos; //reversed
+    float yoffset = lastY - ypos;
+
     lastX = xpos;
     lastY = ypos;
 
-    //set how STRONG the movement is
-    const float sensitivity = 0.1f;
+    float sensitivity = 0.1f;
+
     xoffset *= sensitivity;
     yoffset *= sensitivity;
 
-    //for front calculation
     yaw += xoffset;
     pitch += yoffset;
 
-    //making sure that you can't 360 via neck breaking
-    if (pitch > 89.0f)
-        pitch = 89.0f;
-    if (pitch < -89.0f)
-        pitch = -89.0f;
+    pitch = glm::clamp(pitch, -89.0f, 89.0f);
 
-    //setting front and the change
     glm::vec3 direction;
-    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch)) * 2;
-    direction.y = sin(glm::radians(pitch)) * 2;
-    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch)) * 2;
-    cameraPos = P1->getPosition() + direction;
 
+    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+    direction.y = sin(glm::radians(pitch));
+    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
 
-
-
+    Front = glm::normalize(direction);
+    Right = glm::normalize(glm::cross(Front, WorldUp));
 }
 
 void Key_Callback(GLFWwindow* window,
@@ -128,114 +121,7 @@ void Key_Callback(GLFWwindow* window,
     int action,
     int mods) {
 
-    float cameraSpeed = 400.0f * deltaTime;// set Strength of movement
-    //simple keypresses trigger the corresponding calculation
-
-    if (glfwGetKey(window, GLFW_KEY_W)) {
-
-        glm::vec3 pos = P1->getPosition();
-        P1->setPosition(pos + Front);
-        cameraPos += Front;
-        rdCamPos += Front;
-
-        glm::vec3 direction;
-
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-        }
-    }
-
-    if (glfwGetKey(window, GLFW_KEY_S)) {
-
-        glm::vec3 pos = P1->getPosition();
-        P1->setPosition(pos - Front);
-        cameraPos -= Front;
-        rdCamPos -= Front;
-
-        glm::vec3 direction;
-
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-        }
-    }
-    if (glfwGetKey(window, GLFW_KEY_Q)) {
-        if (P1->getPosition().y != 0) {
-            glm::vec3 pos = P1->getPosition() + glm::vec3{ 0,1,0 };
-            P1->setPosition(pos);
-            cameraPos += glm::vec3{ 0.f, 1.f, 0.f };
-        }
-        glm::vec3 direction;
-
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-        }
-
-    }
-    if (glfwGetKey(window, GLFW_KEY_E)) {
-
-        glm::vec3 pos = P1->getPosition() - glm::vec3{ 0,1,0 };
-        P1->setPosition(pos);
-        cameraPos -= glm::vec3{ 0.f, 1.f, 0.f };
-
-
-
-        glm::vec3 direction;
-
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-        }
-
-    }
-    if (glfwGetKey(window, GLFW_KEY_A)) {
-        P1->rotate('y', '+');
-        glm::vec3 direction;
-
-
-
-        direction.x = cos(glm::radians(P1->getYrot() - 90));//
-        direction.y = 0;
-        direction.z = -sin(glm::radians(P1->getYrot() - 90));
-        Front = glm::normalize(direction);
-
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-        }
-
-    }
-
-    if (glfwGetKey(window, GLFW_KEY_D)) {
-        P1->rotate('y', '-');
-
-        glm::vec3 direction;
-
-        direction.x = cos(glm::radians(P1->getYrot() - 90));
-        direction.y = 0;
-        direction.z = -sin(glm::radians(P1->getYrot() - 90));
-        Front = glm::normalize(direction);
-        if (stateCam == 0) {
-            direction.x = cos(glm::radians(P1->getYrot() - 90)) * 0.8;//
-            direction.y = 0.4;
-            direction.z = -sin(glm::radians(P1->getYrot() - 90)) * 0.8;
-            cameraPos = direction + P1->getPosition();
-
-        }
-
-    }
+    
 
     if (glfwGetKey(window, GLFW_KEY_F)) {
         brightness += 0.5f;
@@ -249,8 +135,25 @@ void Key_Callback(GLFWwindow* window,
 
     if (glfwGetKey(window, GLFW_KEY_I)) brightness += 1.0f;
     if (glfwGetKey(window, GLFW_KEY_K)) brightness -= 1.0f;
-    std::cout << "X: " << P1->getPosition().x << " Y: " << P1->getPosition().y << " Z: " << P1->getPosition().z << std::endl;
+    
 };
+
+void processInput(GLFWwindow* window)
+{
+    float cameraSpeed = 5.0f * deltaTime;
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        cameraPos += Front * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        cameraPos -= Front * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        cameraPos -= Right * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        cameraPos += Right * cameraSpeed;
+}
 
 GLuint createTexture(const char* fileName) {
     int img_width, img_height, colorChannels;
@@ -674,20 +577,13 @@ int main()
     vecModels[5]->setPosition({ 8,0,-20 });
 
 
-    //      OBJ CREATIONS
-    Player* main_object = new Player({ 0,0,0 },
-        getFullVertexData("3D/miniSub02.obj"),
-        "Shaders/mainObj.vert", "Shaders/mainObj.frag", 180.f
-    );
-
-    P1 = main_object;
-
+    //      OBJ CREATION
     //      OBJECTS VAO
     for (Model3D* model : vecModels)
     {
         model->initVAO();
     }
-    main_object->initVAO();
+    ;
 
 
 
@@ -697,7 +593,7 @@ int main()
 
     glViewport(0, 0, width, height);
 
-    glfwSetKeyCallback(window, Key_Callback);
+    //glfwSetKeyCallback(window, Key_Callback);
 
     /////////////////////////////////////////////////////////////////////////////////////
 
@@ -738,8 +634,8 @@ int main()
     float specPhong = 16;
 
     //      LIGHT
-    PointLight pointLight(P1->getPosition() + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
-    DirectionLight dirLight(P1->getPosition(), lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);
+    PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
+    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);
 
 
 
@@ -759,7 +655,7 @@ int main()
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
         coolDown -= 1 * deltaTime;
-
+        processInput(window);
 
         /* Render here */
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -778,7 +674,7 @@ int main()
         glDepthFunc(GL_LESS);
 
         //updating the point light position
-        pointLight.setPosition(P1->getPosition() + Front);
+        pointLight.setPosition(cameraPos + Front);
         pointLight.setBrightness(brightness);
 
         int textureIndex = 0;
@@ -804,20 +700,15 @@ int main()
         }
 
 
-        main_object->getShader()->use();
-
-        Unerca.perfromSpecifics(main_object->getShader());
+       
 
 
-        //light
-        useTexture(main_object->getShaderID(), mainObjTex);
-        useNormTexture(main_object->getShaderID(), normalMainObjTex);
 
-        dirLight.attachSpecifics(main_object->getShader());
-        pointLight.attachSpecifics(main_object->getShader());
+      
 
-        main_object->draw();
+        
 
+    
         ui->Draw();
 
         /* Swap front and back buffers */
