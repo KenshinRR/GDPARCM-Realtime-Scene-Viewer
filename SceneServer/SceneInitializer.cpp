@@ -1,3 +1,5 @@
+#include "SceneInitializer.h"
+
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -10,34 +12,20 @@
 #include <cmath>
 #include <vector>
 
-#include "Model3D.h"
-
-#include "Shader.h"
-
-//#include "Light.h"
-//#include "PointLight.h"
-//#include "DirectionLight.h"
-//
-//#include "PerspectiveCamera.h"
-//
-//#include "Player.h"
-
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
-
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
 
-//#include "User Interface/Include/UIHandler.h"
-//#include "Networking/NetworkClient.h"
-//#include <string>
-//#include "../Common/NetworkProtocol.h"
+#include "Model3D.h"
 
-//Vector for holding the Models
-std::vector<Model3D*> vecModels;
+#include "Shader.h"
 
-GLuint createTexture(const char* fileName) {
+#include "SceneData.hpp"
+
+GLuint SceneInitializer::createTexture(const char* fileName)
+{
     int img_width, img_height, colorChannels;
 
     unsigned char* tex_bytes = stbi_load(
@@ -70,7 +58,9 @@ GLuint createTexture(const char* fileName) {
 
     return texture;
 }
-GLuint createTextureJPG(const char* fileName) {
+
+GLuint SceneInitializer::createTextureJPG(const char* fileName)
+{
     int img_width, img_height, colorChannels;
 
     unsigned char* tex_bytes = stbi_load(
@@ -104,7 +94,8 @@ GLuint createTextureJPG(const char* fileName) {
     return texture;
 }
 
-GLuint createNormTexture(const char* fileName) {
+GLuint SceneInitializer::createNormTexture(const char* fileName)
+{
     int img_width_map, img_height_map, colorChannels_map;
 
     unsigned char* tex_bytes_norm = stbi_load(
@@ -141,7 +132,8 @@ GLuint createNormTexture(const char* fileName) {
     return norm_tex;
 }
 
-std::vector<GLfloat> getFullVertexData(std::string fileName) {
+std::vector<GLfloat> SceneInitializer::getFullVertexData(std::string fileName)
+{
     std::string path = fileName;
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> material;
@@ -288,7 +280,8 @@ std::vector<GLfloat> getFullVertexData(std::string fileName) {
     return fullVertexData;
 }
 
-std::vector<GLuint> createVAOandVBO(std::vector<GLfloat> fullVertexData) {
+std::vector<GLuint> SceneInitializer::createVAOandVBO(std::vector<GLfloat> fullVertexData)
+{
     GLuint VAO, VBO;
 
     glGenVertexArrays(1, &VAO);
@@ -369,10 +362,33 @@ std::vector<GLuint> createVAOandVBO(std::vector<GLfloat> fullVertexData) {
     return { VAO, VBO };
 }
 
-void InitializeScene()
+void SceneInitializer::InitializeContext()
 {
+    if (!glfwInit())
+        return;
+
+    GLFWwindow* window =
+        glfwCreateWindow(800, 600, "OpenGL", nullptr, nullptr);
+
+    if (!window)
+    {
+        glfwTerminate();
+        return;
+    }
+
+    /* Make the window's context current */
+    glfwMakeContextCurrent(window);
+    gladLoadGL();
+
+    stbi_set_flip_vertically_on_load(true);
+
+}
+
+void SceneInitializer::InitializeScene()
+{
+    std::cout << "Loading Objects!\n";
     //      LOADING THE OBJECTS
-    //textures
+        //textures
     std::vector<GLuint> vecTextures;
     std::vector<const char*> texturePaths;
     texturePaths.push_back("3D/CamoStellarJet.png");
@@ -416,6 +432,7 @@ void InitializeScene()
         posIndex -= 1.f;
     }
 
+    std::cout << "Setting Positions!\n";
     //setting the positions of the models
     vecModels[0]->setPosition({ 0,0,-5 });
     vecModels[1]->setPosition({ -5,-5,-10 });
@@ -427,6 +444,7 @@ void InitializeScene()
 
     //      OBJ CREATION
     //      OBJECTS VAO
+    std::cout << "Initializing object VAO!\n";
     for (Model3D* model : vecModels)
     {
         model->initVAO();
@@ -445,7 +463,9 @@ void InitializeScene()
     float specPhong = 16;
 
     //      LIGHT
-    PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
-    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);
+    float brightness = 0.5f;
+    /*PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
+    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);*/
 
+    SceneData* sceneData = new SceneData(vecModels, brightness);
 }
