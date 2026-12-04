@@ -1,12 +1,19 @@
 #pragma once
 #include "Model3D.h"
 
+#include <mutex>
+#include <thread>
 
 class SceneInitializer
 {
 public:
 	//Vector for holding the Models
 	std::vector<Model3D*> vecModels;
+
+	std::mutex mtx;
+	std::thread worker;
+
+	bool running = true;
 
 private:
 	GLuint createTexture(const char* fileName);
@@ -15,8 +22,12 @@ private:
 	std::vector<GLfloat> getFullVertexData(std::string fileName);
 	std::vector<GLuint> createVAOandVBO(std::vector<GLfloat> fullVertexData);
 
-public:
+
 	void InitializeContext();
 	void InitializeScene();
+
+public:
+	void RunInialization();
+	void Stop();
 };
 

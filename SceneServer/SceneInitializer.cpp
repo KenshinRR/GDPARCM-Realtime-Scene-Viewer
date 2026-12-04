@@ -469,3 +469,23 @@ void SceneInitializer::InitializeScene()
 
     SceneData* sceneData = new SceneData(vecModels, brightness);
 }
+
+void SceneInitializer::RunInialization()
+{
+    InitializeContext();
+
+    // Threads
+}
+
+void SceneInitializer::Stop()
+{
+    if (running)
+    {
+        running = false;
+
+        if (worker.joinable())
+        {
+            worker.join();
+        }
+    }
+}

@@ -134,8 +134,7 @@ bool Server::Start()
 
     cout << "Initializing the models!\n";
     SceneInitializer sceneIni;
-    sceneIni.InitializeContext();
-    sceneIni.InitializeScene();
+    sceneIni.RunInialization();
 
 
     return true;
