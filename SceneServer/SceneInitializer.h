@@ -7,11 +7,13 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#include "../Common/NetworkSceneData.h"
 
 class SceneInitializer
 {
 public:
     std::vector<SceneData> sceneDatas;
+    std::vector<NetworkSceneData> networkSceneDatas;
 
     std::mutex mtx;
 

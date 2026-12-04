@@ -412,20 +412,28 @@ void SceneInitializer::InitializeScene_1()
     int posIndex = 0;
 
     std::vector<Model3D*> vecModels;
+    //Val
+     std::vector<NetworkModelData> networkModels;
 
-    for (std::string path : vecPaths)
-    {
-        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+  for (std::string path : vecPaths)
+{
+    std::vector<GLfloat> fullVertexData = getFullVertexData(path);
 
-        vecModels.push_back(new Model3D(
-            //{posIndex, 0, 0},
-            { posIndex,0,-10 },
-            fullVertexData,
-            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
-        ));
+    vecModels.push_back(new Model3D(
+        { posIndex, 0, -10 },
+        fullVertexData,
+        "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+    ));
 
-        posIndex -= 1.f;
-    }
+
+    //new stuff
+    NetworkModelData networkModel;
+    networkModel.modelPath = path;
+    networkModel.texturePath = texturePaths[networkModels.size()];
+    networkModels.push_back(networkModel);
+    /////////////
+    posIndex -= 1.f;
+}
 
     std::cout << "Setting Positions!\n";
     //setting the positions of the models
@@ -433,6 +441,20 @@ void SceneInitializer::InitializeScene_1()
     vecModels[1]->setPosition({ -5,-5,-10 });
     vecModels[2]->setPosition({ -8,-5,-10 });
 
+
+    //new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -10;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -10;
+    //////
 
     //      OBJ CREATION
     //      OBJECTS VAO
@@ -469,6 +491,16 @@ void SceneInitializer::InitializeScene_1()
         sceneDatas.push_back(
             SceneData("Scene 1", vecModels, brightness)
         );
+
+        // new stuff
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 1;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+
+        ////////////
 
         std::cout << "Loaded Scene 1\n";
     }
