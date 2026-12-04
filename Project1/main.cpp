@@ -810,9 +810,6 @@ int main()
 
     std::cout << "Server response: " << response << std::endl;
 
-    // Close network connection
-    client.Shutdown();
-
 ////////////////////////////////////
 
 
@@ -896,6 +893,9 @@ int main()
         /* Poll for and process events */
         glfwPollEvents();
     }
+
+    // Close network connection
+    client.Shutdown();
 
     ui->ShutDown();
     for (Model3D* model : vecModels)
