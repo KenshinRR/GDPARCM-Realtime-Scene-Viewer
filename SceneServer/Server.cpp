@@ -5,6 +5,9 @@
 #include <cstdint>
 #include <ws2tcpip.h>
 #include "../Common/NetworkProtocol.h"
+
+#include "SceneInitializer.h"
+
 #include <fstream>
 using namespace std;
 
@@ -168,9 +171,12 @@ bool Server::Start()
 
     cout << "Server is now listening for clients!\n";
 
+    cout << "Initializing the models!\n";
+    SceneInitializer sceneIni;
+    sceneIni.RunInialization();
+
+
     return true;
-
-
 
 }
 
