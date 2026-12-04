@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <ws2tcpip.h>
 #include "../Common/NetworkProtocol.h"
+#include <fstream>
 using namespace std;
 
 namespace
@@ -31,6 +32,44 @@ namespace
         return true;
     }
 
+    bool ReadFile(const std::string& filePath, std::string& fileData)
+    {
+        std::ifstream file(filePath, std::ios::binary);
+
+        if (!file.is_open())
+        {
+            std::cout << "Failed to open file: "
+                << filePath << "\n";
+            return false;
+        }
+
+        file.seekg(0, std::ios::end);
+        std::streamsize fileSize = file.tellg();
+
+        if (fileSize < 0 ||
+            static_cast<std::uint64_t>(fileSize) > MAX_MESSAGE_SIZE)
+        {
+            std::cout << "Invalid or oversized file!\n";
+            return false;
+        }
+
+        file.seekg(0, std::ios::beg);
+
+        fileData.resize(static_cast<std::size_t>(fileSize));
+
+        if (fileSize > 0 && !file.read(fileData.data(), fileSize))
+        {
+            std::cout << "Failed to read file contents!\n";
+            fileData.clear();
+            return false;
+        }
+
+        std::cout << "File read successfully: "
+            << fileSize << " bytes\n";
+
+        return true;
+    }
+
     bool ReceiveAll(SOCKET socket, char* data, int length)
     {
         int totalReceived = 0;
@@ -52,9 +91,8 @@ namespace
 
         return true;
     }
-
-    
 }
+
 
 
 bool Server::Initialize()
@@ -183,10 +221,7 @@ void Server::HandleClient()
         return;
     }
 
-    MessageType receivedType = static_cast<MessageType>(typeValue);
-
-    cout << "Received message type: "
-        << static_cast<uint32_t>(receivedType) << endl;
+    cout << "Received scene request!\n";
 
     // Receive the 4-byte payload size
     uint32_t networkSize = 0;
@@ -210,32 +245,49 @@ void Server::HandleClient()
         return;
     }
 
-    // Allocate space for the incoming message
+    // Receive the scene request
     string message;
     message.resize(payloadSize);
 
-    // Receive the actual payload
     if (payloadSize > 0 &&
         !ReceiveAll(
             clientSocket,
             message.data(),
             static_cast<int>(payloadSize)))
     {
-        cout << "Failed to receive message payload!\n";
+        cout << "Failed to receive request payload!\n";
         return;
     }
 
-    cout << "Client says: " << message << endl;
+    cout << "Requested scene: " << message << endl;
 
-    // Prepare temporary server response
-    MessageType responseType = MessageType::SCENE_INFO;
-    string response = "Hello from the server!";
+   
+    if (message != "1")
+    {
+        cout << "Unknown scene requested!\n";
+        return;
+    }
+    // 1st step in sending
+	// Read OBJ file needed for the scene
+    string objData;
 
-    // Convert response type to network byte order
+    if (!ReadFile("Project1/3D/DualStriker.obj", objData))
+    {
+        cout << "Failed to load DualStriker.obj!\n";
+        return;
+    }
+    // 2nd step in sending
+    // Prepare MODEL_DATA response
+    MessageType responseType = MessageType::MODEL_DATA;
+
+    // Convert message type to network byte order
+    //this is model data
     uint32_t networkResponseType = htonl(
         static_cast<uint32_t>(responseType)
     );
 
+
+    // Actually sendsd the thing to client starts here
     // Send response type
     if (!SendAll(
         clientSocket,
@@ -246,13 +298,15 @@ void Server::HandleClient()
         return;
     }
 
-    // Calculate response payload size
-    uint32_t responseSize = static_cast<uint32_t>(response.size());
+	// Calculate OBJ payload size (apaprently this is the size of the file)
+    //tell client what size to expect
+    uint32_t responseSize = static_cast<uint32_t>(objData.size());
 
-    // Convert response size to network byte order
+    // Convert payload size to network byte order
     uint32_t networkResponseSize = htonl(responseSize);
 
-    // Send response payload size
+    // Send payload size
+    
     if (!SendAll(
         clientSocket,
         reinterpret_cast<const char*>(&networkResponseSize),
@@ -262,18 +316,20 @@ void Server::HandleClient()
         return;
     }
 
-    // Send response payload
+    // Send actual OBJ contents
+    //this sned all is the file transmission
     if (responseSize > 0 &&
         !SendAll(
             clientSocket,
-            response.data(),
+            objData.data(),
             static_cast<int>(responseSize)))
     {
-        cout << "Failed to send response payload!\n";
+        cout << "Failed to send OBJ contents!\n";
         return;
     }
 
-    cout << "Response sent successfully!\n";
+    cout << "DualStriker.obj sent successfully!\n";
+    cout << "Transferred bytes: " << responseSize << endl;
 }
 
 
