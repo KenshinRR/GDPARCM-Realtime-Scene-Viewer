@@ -3,5 +3,10 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/Common/" />
+  <Folder Name="/Solution Items/">
+    <File Path="../Common/NetworkProtocol.h" />
+  </Folder>
+  <Project Path="../SceneServer/SceneServer.vcxproj" Id="6c95e48b-a592-4d9f-b6a8-60183a5a13f6" />
   <Project Path="Project1.vcxproj" Id="ff549ed9-5b35-4462-882a-b3c2e3da7ff9" />
 </Solution>

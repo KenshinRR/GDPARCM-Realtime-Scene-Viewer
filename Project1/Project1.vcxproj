@@ -123,7 +123,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ProjectDir)external\glfw\lib-vc2026</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
@@ -164,12 +164,14 @@
     <ClCompile Include="external\IMGUI\src\imgui_widgets.cpp" />
     <ClCompile Include="Light.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Networking\NetworkClient.cpp" />
     <ClCompile Include="Model3D.cpp" />
     <ClCompile Include="OrthoCamera.cpp" />
     <ClCompile Include="PerspectiveCamera.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="User Interface\Source\SceneBarUI.cpp" />
     <ClCompile Include="User Interface\Source\TestUI.cpp" />
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
@@ -186,6 +188,7 @@
     <ClInclude Include="external\IMGUI\include\imstb_rectpack.h" />
     <ClInclude Include="external\IMGUI\include\imstb_textedit.h" />
     <ClInclude Include="external\IMGUI\include\imstb_truetype.h" />
+    <ClInclude Include="Networking\NetworkClient.h" />
     <ClInclude Include="Light.h" />
     <ClInclude Include="Model3D.h" />
     <ClInclude Include="OrthoCamera.h" />
@@ -193,8 +196,9 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="PointLight.h" />
     <ClInclude Include="Shader.h" />
-    <ClInclude Include="stb_image.h" />
     <ClInclude Include="tiny_obj_loader.h" />
+    <ClInclude Include="stb_image.h" />
+    <ClInclude Include="User Interface\Include\SceneBarUI.h" />
     <ClInclude Include="User Interface\Include\TestUI.h" />
     <ClInclude Include="User Interface\Include\UI.h" />
     <ClInclude Include="User Interface\Include\UIHandler.h" />

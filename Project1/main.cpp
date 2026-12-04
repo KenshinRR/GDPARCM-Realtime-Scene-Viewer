@@ -30,6 +30,9 @@
 #include "tiny_obj_loader.h"
 
 #include "User Interface/Include/UIHandler.h"
+#include "Networking/NetworkClient.h"
+#include <string>
+#include "../Common/NetworkProtocol.h"
 
 //general movement
 // 
@@ -598,7 +601,7 @@ int main()
     /////////////////////////////////////////////////////////////////////////////////////
 
     //set cursor to NONEXISTANT and make mouse events be called
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    //glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_CAPTURED);
     glfwSetCursorPosCallback(window, mouse_callback);
 
 
@@ -645,6 +648,70 @@ int main()
     glBlendFunc(GL_SRC_ALPHA, //source factor or foreground layer
         GL_ONE_MINUS_SRC_ALPHA); //destination factor or background layer
     //same as Cfinal = Cf(Af) + Cb(1 - Af)
+
+
+
+    // Networking //
+    // 
+    // Create network client
+
+    // Create network client
+    NetworkClient client;
+
+    // Initialize Winsock
+    if (!client.Initialize())
+    {
+        glfwTerminate();
+        return -1;
+    }
+
+    // Connect to server
+    if (!client.ConnectToServer("127.0.0.1", 8080))
+    {
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    // Request Scene 1
+    if (!client.SendMessage(
+        MessageType::REQUEST_SCENE,
+        "1"))
+    {
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    // Receive server response
+    MessageType responseType;
+    std::string response;
+
+    if (!client.ReceiveMessage(responseType, response))
+    {
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    // Verify response type
+    if (responseType != MessageType::SCENE_INFO)
+    {
+        std::cout << "Unexpected server response type!\n";
+
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    std::cout << "Server response: " << response << std::endl;
+
+////////////////////////////////////
+
+
+
+
+
 
     UIHandler* ui = new UIHandler(window);
 
@@ -717,6 +784,9 @@ int main()
         /* Poll for and process events */
         glfwPollEvents();
     }
+
+    // Close network connection
+    client.Shutdown();
 
     ui->ShutDown();
     for (Model3D* model : vecModels)
