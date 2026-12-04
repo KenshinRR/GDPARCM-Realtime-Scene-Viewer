@@ -2,14 +2,15 @@
 #include "../Include/UI.h"
 
 #include "../Include/TestUI.h"
+#include "../Include/SceneBarUI.h"
 
 UIHandler::UIHandler(GLFWwindow* window) {
 	IMGUISetUp(window);
 
 	UI* ui = new TestUI();
 	_uiList.push_back(ui);
-
-
+	ui = new SceneBarUI();
+	_uiList.push_back(ui);
 }
 
 UIHandler::~UIHandler() {
