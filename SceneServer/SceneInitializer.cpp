@@ -444,23 +444,23 @@ void SceneInitializer::InitializeScene_1()
 
     std::cout << "Setting Positions!\n";
     //setting the positions of the models
-    vecModels[0]->setPosition({ 0,0,-5 });
-    vecModels[1]->setPosition({ -5,-5,-10 });
-    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[0]->setPosition({ 0,0,-1 });
+    vecModels[1]->setPosition({ -1,-1,-5 });
+    vecModels[2]->setPosition({ -2,-1,-5 });
 
 
     //new stuff
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -5;
+    networkModels[0].positionZ = -1;
 
-    networkModels[1].positionX = -5;
-    networkModels[1].positionY = -5;
-    networkModels[1].positionZ = -10;
+    networkModels[1].positionX = -1;
+    networkModels[1].positionY = -1;
+    networkModels[1].positionZ = -5;
 
-    networkModels[2].positionX = -8;
-    networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -10;
+    networkModels[2].positionX = -2;
+    networkModels[2].positionY = -1;
+    networkModels[2].positionZ = -5;
     //////
 
     //      OBJ CREATION
@@ -572,32 +572,32 @@ void SceneInitializer::InitializeScene_2()
 
     std::cout << "Setting Positions!\n";
     //setting the positions of the models
-    vecModels[0]->setPosition({ 0,0,-5 });
-    vecModels[1]->setPosition({ -5,-5,-10 });
-    vecModels[2]->setPosition({ -8,-5,-10 });
-    vecModels[3]->setPosition({ 5,-10,-15 });
-    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[0]->setPosition({ 0,0,-1 });
+    vecModels[1]->setPosition({ -1,-1,-5 });
+    vecModels[2]->setPosition({ -2,-1,-5 });
+    vecModels[3]->setPosition({ 1,-2,-8 });
+    vecModels[4]->setPosition({ -4,-5,5 });
 
 	//new stuff
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -5;
+    networkModels[0].positionZ = -1;
 
-    networkModels[1].positionX = -5;
-    networkModels[1].positionY = -5;
-    networkModels[1].positionZ = -10;
+    networkModels[1].positionX = -1;
+    networkModels[1].positionY = -1;
+    networkModels[1].positionZ = -5;
 
-    networkModels[2].positionX = -8;
-    networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -10;
+    networkModels[2].positionX = -2;
+    networkModels[2].positionY = -1;
+    networkModels[2].positionZ = -5;
 
-    networkModels[3].positionX = 5;
-    networkModels[3].positionY = -10;
-    networkModels[3].positionZ = -15;
+    networkModels[3].positionX = 1;
+    networkModels[3].positionY = -2;
+    networkModels[3].positionZ = -8;
 
-    networkModels[4].positionX = -3;
-    networkModels[4].positionY = -15;
-    networkModels[4].positionZ = -20;
+    networkModels[4].positionX = -4;
+    networkModels[4].positionY = -5;
+    networkModels[4].positionZ = 5;
 	///////////
 
 
@@ -704,57 +704,58 @@ void SceneInitializer::InitializeScene_3()
 
     std::cout << "Setting Positions!\n";
     //setting the positions of the models
-    vecModels[0]->setPosition({ 0,0,-5 });
-    vecModels[1]->setPosition({ -5,-5,-10 });
-    vecModels[2]->setPosition({ -8,-5,-10 });
-    vecModels[3]->setPosition({ 5,-10,-15 });
-    vecModels[4]->setPosition({ -3,-15,-20 });
-    vecModels[5]->setPosition({ 8,0,-20 });
+    vecModels[0]->setPosition({ 0,0,-1 });
+    vecModels[1]->setPosition({ -3,-2,-5 });
+    vecModels[2]->setPosition({ -1,-5,-3 });
+    vecModels[3]->setPosition({ 1,-4,-7 });
+    vecModels[4]->setPosition({ -1,-3,-6 });
+    vecModels[5]->setPosition({ 1,0,-3 });
 
-    vecModels[3]->setPosition({ 15,-10,-15 });
-    vecModels[4]->setPosition({ -13,-15,-20 });
-    vecModels[5]->setPosition({ 18,0,-20 });
+    vecModels[6]->setPosition({ 0,-3,-6 });
+    vecModels[7]->setPosition({ -4,-7,-2 });
+    vecModels[8]->setPosition({ 5,0,-10 });
+    vecModels[8]->setPosition({ 0,0,-3 });
     // new stuff
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -5;
+    networkModels[0].positionZ = -1;
 
-    networkModels[1].positionX = -5;
-    networkModels[1].positionY = -5;
-    networkModels[1].positionZ = -10;
+    networkModels[1].positionX = -3;
+    networkModels[1].positionY = -2;
+    networkModels[1].positionZ = -5;
 
-    networkModels[2].positionX = -8;
+    networkModels[2].positionX = -1;
     networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -10;
+    networkModels[2].positionZ = -3;
 
-    networkModels[3].positionX = 15;
-    networkModels[3].positionY = -10;
-    networkModels[3].positionZ = -15;
+    networkModels[3].positionX = 1;
+    networkModels[3].positionY = -4;
+    networkModels[3].positionZ = -7;
 
-    networkModels[4].positionX = -13;
-    networkModels[4].positionY = -15;
-    networkModels[4].positionZ = -20;
+    networkModels[4].positionX = -1;
+    networkModels[4].positionY = -3;
+    networkModels[4].positionZ = -6;
 
-    networkModels[5].positionX = 18;
+    networkModels[5].positionX = 1;
     networkModels[5].positionY = 0;
-    networkModels[5].positionZ = -20;
+    networkModels[5].positionZ = -3;
 
     // Models 6–9 retain their constructor positions.
-    networkModels[6].positionX = -6;
-    networkModels[6].positionY = 0;
-    networkModels[6].positionZ = -10;
+    networkModels[6].positionX = 0;
+    networkModels[6].positionY = -3;
+    networkModels[6].positionZ = -6;
 
-    networkModels[7].positionX = -7;
-    networkModels[7].positionY = 0;
-    networkModels[7].positionZ = -10;
+    networkModels[7].positionX = -4;
+    networkModels[7].positionY = -7;
+    networkModels[7].positionZ = -2;
 
-    networkModels[8].positionX = -8;
+    networkModels[8].positionX = -5;
     networkModels[8].positionY = 0;
     networkModels[8].positionZ = -10;
 
-    networkModels[9].positionX = -9;
+    networkModels[9].positionX = 0;
     networkModels[9].positionY = 0;
-    networkModels[9].positionZ = -10;
+    networkModels[9].positionZ = -3;
     ////
 
 
@@ -863,56 +864,69 @@ void SceneInitializer::InitializeScene_4()
 
     std::cout << "Setting Positions!\n";
     //setting the positions of the models
-    vecModels[0]->setPosition({ 0,0,-5 });
-    vecModels[1]->setPosition({ -5,-5,-10 });
-    vecModels[2]->setPosition({ -8,-5,-10 });
-    vecModels[3]->setPosition({ 5,-10,-15 });
-    vecModels[4]->setPosition({ -3,-15,-20 });
-    vecModels[5]->setPosition({ 8,0,-20 });
+    vecModels[0]->setPosition({ 0,0,-3 });
+    vecModels[1]->setPosition({ -2,-3,-7 });
+    vecModels[2]->setPosition({ -8,-1,-3 });
+    vecModels[3]->setPosition({ 3,-3,-6 });
+    vecModels[4]->setPosition({ -1,-7,-3 });
+    vecModels[5]->setPosition({ 4,0,-5 });
 
-    vecModels[1]->setPosition({ -5,-5,-15 });
-    vecModels[2]->setPosition({ -8,-5,-15 });
-    vecModels[3]->setPosition({ 5,-10,-20 });
-    vecModels[4]->setPosition({ -3,-15,-25 });
-    vecModels[5]->setPosition({ 8,0,-25 });
+    vecModels[6]->setPosition({ -5,-5, 0 });
+    vecModels[7]->setPosition({ -4,-5,-8 });
+    vecModels[8]->setPosition({ 5,7,-10 });
+    vecModels[9]->setPosition({ -3,-8,-10 });
+    vecModels[10]->setPosition({ 8,0,-9 });
+    vecModels[11]->setPosition({ 6,7,-6 });
 
     //new stuff
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -5;
+    networkModels[0].positionZ = -3;
 
-    networkModels[1].positionX = -5;
-    networkModels[1].positionY = -5;
-    networkModels[1].positionZ = -15;
+    networkModels[1].positionX = -2;
+    networkModels[1].positionY = -3;
+    networkModels[1].positionZ = -7;
 
     networkModels[2].positionX = -8;
-    networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -15;
+    networkModels[2].positionY = -1;
+    networkModels[2].positionZ = -3;
 
-    networkModels[3].positionX = 5;
-    networkModels[3].positionY = -10;
-    networkModels[3].positionZ = -20;
+    networkModels[3].positionX = 3;
+    networkModels[3].positionY = -3;
+    networkModels[3].positionZ = -6;
 
-    networkModels[4].positionX = -3;
-    networkModels[4].positionY = -15;
-    networkModels[4].positionZ = -25;
+    networkModels[4].positionX = -1;
+    networkModels[4].positionY = -7;
+    networkModels[4].positionZ = -3;
 
-    networkModels[5].positionX = 8;
+    networkModels[5].positionX = 4;
     networkModels[5].positionY = 0;
-    networkModels[5].positionZ = -25;
+    networkModels[5].positionZ = -5;
 
-    networkModels[6].positionX = -6;
-    networkModels[7].positionX = -7;
-    networkModels[8].positionX = -8;
-    networkModels[9].positionX = -9;
-    networkModels[10].positionX = -10;
-    networkModels[11].positionX = -11;
+    networkModels[6].positionX = -5;
+    networkModels[6].positionY = -5;
+    networkModels[6].positionZ = -0;
 
-    for (int i = 6; i < 12; i++)
-    {
-        networkModels[i].positionY = 0;
-        networkModels[i].positionZ = -10;
-    }
+    networkModels[7].positionX = -4;
+    networkModels[7].positionY = -5;
+    networkModels[7].positionZ = -8;
+
+    networkModels[8].positionX = 5;
+    networkModels[8].positionY = -7;
+    networkModels[8].positionZ = -10;
+
+    networkModels[9].positionX = -3;
+    networkModels[9].positionY = -8;
+    networkModels[9].positionZ = -10;
+
+    networkModels[10].positionX = 8;
+    networkModels[10].positionY = 0;
+    networkModels[10].positionZ = -9;
+
+    networkModels[11].positionX = 6;
+    networkModels[11].positionY = 7;
+    networkModels[11].positionZ = -6;
+
     /////////
 
     //      OBJ CREATION
