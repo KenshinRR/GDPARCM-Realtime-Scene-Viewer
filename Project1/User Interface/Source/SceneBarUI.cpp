@@ -56,7 +56,7 @@ void SceneBarUI::draw() {
 			}
 		}
 
-		if (i == _activeScene) {
+		if (i == _activeScene || _activeScene == VIEW_ALL) {
 			ImVec2 min = ImGui::GetItemRectMin();
 			ImVec2 max = ImGui::GetItemRectMax();
 
@@ -87,6 +87,12 @@ void SceneBarUI::draw() {
 		ImGui::PopID();
 		ImGui::SameLine(0, 20);
 	}
+
+	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
+		_activeScene = VIEW_ALL;
+		std::cout << "Loaded all scenes\n";
+	}
+
 	ImGui::End();
 }
 
