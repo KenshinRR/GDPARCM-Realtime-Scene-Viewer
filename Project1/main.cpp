@@ -649,10 +649,10 @@ int main()
         return -1;
     }
 
-    // Request Scene 1
+    // Request Scene 1-ALL
     if (!client.SendMessage(
         MessageType::REQUEST_SCENE,
-        "1"))
+        "ALL")) // change this specifically
     {
         client.Shutdown();
         glfwTerminate();
@@ -669,6 +669,33 @@ int main()
         glfwTerminate();
         return -1;
     }
+
+    //TESTING
+    // Request Scene 1 again using the same connection
+    if (!client.SendMessage(
+        MessageType::REQUEST_SCENE,
+        "1"))
+    {
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    // Receive the second response
+    std::vector<NetworkSceneData> secondReceivedScenes;
+
+    if (!client.ReceiveSceneData(secondReceivedScenes))
+    {
+        client.Shutdown();
+        glfwTerminate();
+        return -1;
+    }
+
+    std::cout << "Second request received "
+        << secondReceivedScenes.size()
+        << " scene(s).\n";
+
+	// Print received scene data
 
     // Display received scene information
     for (const NetworkSceneData& scene : receivedScenes)

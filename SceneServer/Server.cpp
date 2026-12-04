@@ -123,6 +123,21 @@ bool Server::Start()
     cout << "Server successfully bound to port 8080!\n";
 
 
+    // Initialize test scene data
+    scenes.clear();
+
+    // Initialize all scenes
+    cout << "Initializing the scenes!\n";
+
+    sceneInitializer.RunInialization();
+
+    // Copy the initialized network scene data
+    scenes = sceneInitializer.networkSceneDatas;
+
+    cout << "Scene metadata initialized!\n";
+    cout << "Number of scenes: " << scenes.size() << "\n";
+
+
     // Start listening for incoming connections
     result = listen(serverSocket, SOMAXCONN);
 
@@ -134,33 +149,7 @@ bool Server::Start()
 
     cout << "Server is now listening for clients!\n";
 
-    //cout << "Initializing the models!\n";
-   // SceneInitializer sceneIni;
-   // sceneIni.RunInialization();
 
-    // Initialize test scene data
-    scenes.clear();
-
-    NetworkSceneData scene;
-    scene.sceneID = 1;
-    scene.brightness = 0.5f;
-
-    NetworkModelData model;
-    model.modelPath = "Project1/3D/DualStriker.obj";
-    model.texturePath = "Project1/3D/DualStriker.png";
-
-    model.positionX = -8.0f;
-    model.positionY = -5.0f;
-    model.positionZ = -10.0f;
-
-    model.scaleX = 0.1f;
-    model.scaleY = 0.1f;
-    model.scaleZ = 0.1f;
-
-    scene.models.push_back(model);
-    scenes.push_back(scene);
-
-    cout << "Scene metadata initialized!\n";
 
     return true;
 
@@ -169,7 +158,7 @@ bool Server::Start()
 
 
 
-void Server::AcceptClient()
+bool Server::AcceptClient()
 {
     // Display waiting message
     cout << "Waiting for client connection...\n";
@@ -181,139 +170,180 @@ void Server::AcceptClient()
     if (clientSocket == INVALID_SOCKET)
     {
         cout << "Client connection failed!\n";
-        return;
+        return false;
     }
 
     // Display successful connection message
     cout << "Client connected successfully!\n";
+    return true;
 }
 
 
 void Server::HandleClient()
 {
     // Receive the 4-byte message type
-    uint32_t networkType = 0;
-
-    if (!ReceiveAll(
-        clientSocket,
-        reinterpret_cast<char*>(&networkType),
-        static_cast<int>(sizeof(networkType))))
+   
+    while (true)
     {
-        cout << "Failed to receive message type!\n";
-        return;
-    }
-
-    // Convert message type to host byte order
-    uint32_t typeValue = ntohl(networkType);
-
-    // Validate the incoming message type
-    if (typeValue != static_cast<uint32_t>(MessageType::REQUEST_SCENE))
-    {
-        cout << "Unsupported message type!\n";
-        return;
-    }
-
-    cout << "Received scene request!\n";
-
-    // Receive the 4-byte payload size
-    uint32_t networkSize = 0;
-
-    if (!ReceiveAll(
-        clientSocket,
-        reinterpret_cast<char*>(&networkSize),
-        static_cast<int>(sizeof(networkSize))))
-    {
-        cout << "Failed to receive message size!\n";
-        return;
-    }
-
-    // Convert payload size to host byte order
-    uint32_t payloadSize = ntohl(networkSize);
-
-    // Validate payload size
-    if (payloadSize > MAX_MESSAGE_SIZE)
-    {
-        cout << "Received message is too large!\n";
-        return;
-    }
-
-    // Receive the scene request
-    string message;
-    message.resize(payloadSize);
-
-    if (payloadSize > 0 &&
-        !ReceiveAll(
+        uint32_t networkType = 0;
+        if (!ReceiveAll(
             clientSocket,
-            message.data(),
-            static_cast<int>(payloadSize)))
-    {
-        cout << "Failed to receive request payload!\n";
-        return;
+            reinterpret_cast<char*>(&networkType),
+            static_cast<int>(sizeof(networkType))))
+        {
+            cout << "Client disconnected or failed to send request.\n";
+            CloseClientConnection();
+            return;
+        }
+
+        // Convert message type to host byte order
+        uint32_t typeValue = ntohl(networkType);
+
+        // Validate the incoming message type
+        if (typeValue != static_cast<uint32_t>(MessageType::REQUEST_SCENE))
+        {
+            cout << "Unsupported message type!\n";
+            CloseClientConnection();
+            return;
+        }
+
+        cout << "Received scene request!\n";
+
+        // Receive the 4-byte payload size
+        uint32_t networkSize = 0;
+
+        if (!ReceiveAll(
+            clientSocket,
+            reinterpret_cast<char*>(&networkSize),
+            static_cast<int>(sizeof(networkSize))))
+        {
+            cout << "Failed to receive message size!\n";
+            CloseClientConnection();
+            return;
+        }
+
+        // Convert payload size to host byte order
+        uint32_t payloadSize = ntohl(networkSize);
+
+        // Validate payload size
+        if (payloadSize > MAX_MESSAGE_SIZE)
+        {
+            cout << "Received message is too large!\n";
+            CloseClientConnection();
+            return;
+        }
+
+        // Receive the scene request
+        string message;
+        message.resize(payloadSize);
+
+        if (payloadSize > 0 &&
+            !ReceiveAll(
+                clientSocket,
+                message.data(),
+                static_cast<int>(payloadSize)))
+        {
+            cout << "Failed to receive request payload!\n";
+            CloseClientConnection();
+            return;
+        }
+
+        cout << "Requested scene: " << message << endl;
+
+
+        // test scene data//
+        // Serialize the server's scene list
+       // Select the requested scenes
+        std::vector<NetworkSceneData> selectedScenes;
+
+        if (message == "ALL")
+        {
+            selectedScenes = scenes;
+        }
+        else
+        {
+            for (const NetworkSceneData& scene : scenes)
+            {
+                if (message == std::to_string(scene.sceneID))
+                {
+                    selectedScenes.push_back(scene);
+                    break;
+                }
+            }
+        }
+
+        // Check whether the requested scene exists
+        if (selectedScenes.empty())
+        {
+            cout << "Requested scene does not exist!\n";
+            CloseClientConnection();
+
+            return;
+        }
+
+        // Serialize only the selected scenes
+        std::vector<char> serializedData =
+            NetworkSceneSerializer::Serialize(selectedScenes);
+        if (serializedData.empty())
+        {
+            cout << "Failed to serialize scene data!\n";
+            CloseClientConnection();
+
+            return;
+        }
+        // Prepare SCENE_INFO response
+        MessageType responseType = MessageType::SCENE_INFO;
+
+        uint32_t networkResponseType = htonl(
+            static_cast<uint32_t>(responseType)
+        );
+
+        // Send response type
+        if (!SendAll(
+            clientSocket,
+            reinterpret_cast<const char*>(&networkResponseType),
+            sizeof(networkResponseType)))
+        {
+            cout << "Failed to send response type!\n";
+            CloseClientConnection();
+
+            return;
+        }
+
+        // Prepare payload size
+        uint32_t responseSize =
+            static_cast<uint32_t>(serializedData.size());
+
+        uint32_t networkResponseSize = htonl(responseSize);
+
+        // Send payload size
+        if (!SendAll(
+            clientSocket,
+            reinterpret_cast<const char*>(&networkResponseSize),
+            sizeof(networkResponseSize)))
+        {
+            cout << "Failed to send response size!\n";
+            CloseClientConnection();
+
+            return;
+        }
+
+        // Send serialized scene data
+        if (!SendAll(
+            clientSocket,
+            serializedData.data(),
+            static_cast<int>(responseSize)))
+        {
+            cout << "Failed to send scene data!\n";
+            CloseClientConnection();
+
+            return;
+        }
+
+        cout << "Scene data sent successfully!\n";
+        cout << "Transferred bytes: " << responseSize << endl;
+        ///////
     }
-
-    cout << "Requested scene: " << message << endl;
-
-
-    // test scene data//
-    // Serialize the server's scene list
-    std::vector<char> serializedData =
-        NetworkSceneSerializer::Serialize(scenes);
-
-    if (serializedData.empty())
-    {
-        cout << "Failed to serialize scene data!\n";
-        return;
-    }
-
-    cout << "Scene data serialized successfully!\n";
-    cout << "Serialized size: " << serializedData.size() << " bytes\n";
-
-    // Prepare SCENE_INFO response
-    MessageType responseType = MessageType::SCENE_INFO;
-
-    uint32_t networkResponseType = htonl(
-        static_cast<uint32_t>(responseType)
-    );
-
-    // Send response type
-    if (!SendAll(
-        clientSocket,
-        reinterpret_cast<const char*>(&networkResponseType),
-        sizeof(networkResponseType)))
-    {
-        cout << "Failed to send response type!\n";
-        return;
-    }
-
-    // Prepare payload size
-    uint32_t responseSize =
-        static_cast<uint32_t>(serializedData.size());
-
-    uint32_t networkResponseSize = htonl(responseSize);
-
-    // Send payload size
-    if (!SendAll(
-        clientSocket,
-        reinterpret_cast<const char*>(&networkResponseSize),
-        sizeof(networkResponseSize)))
-    {
-        cout << "Failed to send response size!\n";
-        return;
-    }
-
-    // Send serialized scene data
-    if (!SendAll(
-        clientSocket,
-        serializedData.data(),
-        static_cast<int>(responseSize)))
-    {
-        cout << "Failed to send scene data!\n";
-        return;
-    }
-
-    cout << "Scene data sent successfully!\n";
-    cout << "Transferred bytes: " << responseSize << endl;
-    ///////
 }
 
 
@@ -341,4 +371,16 @@ void Server::Shutdown()
     }
 
     cout << "Server shutdown successfully!\n";
+}
+
+//HELPER ONLY
+void Server::CloseClientConnection()
+{
+    if (clientSocket != INVALID_SOCKET)
+    {
+        closesocket(clientSocket);
+        clientSocket = INVALID_SOCKET;
+    }
+
+    cout << "Client connection closed.\n";
 }
