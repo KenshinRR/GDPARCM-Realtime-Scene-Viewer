@@ -2,6 +2,12 @@
 #include <iostream>
 #include <cstdint>  
 #include <ws2tcpip.h>
+
+// added for download delay
+#include <thread>
+#include <chrono>
+#include <algorithm>
+
 #include "../../Common/NetworkProtocol.h"
 #include "../../Common/NetworkSceneSerializer.h"
 
@@ -33,16 +39,19 @@ namespace
         return true;
     }
 
-    bool ReceiveAll(SOCKET socket, char* data, int length)
+    bool ReceiveAll(SOCKET socket, char* data, int length, const std::function<void(int, int)>& onProgress = {})
     {
         int totalReceived = 0;
 
         while (totalReceived < length)
         {
+            // added for download delay
+            int chunkSize = (std::min)(10, length - totalReceived);
+
             int bytesReceived = recv(
                 socket,
                 data + totalReceived,
-                length - totalReceived,
+                /*length - totalReceived*/ chunkSize,
                 0
             );
 
@@ -52,6 +61,25 @@ namespace
             }
 
             totalReceived += bytesReceived;
+
+
+            if (onProgress)
+            {
+                onProgress(totalReceived, length);
+
+                // added for download delay
+                if (totalReceived < length)
+                {
+                    std::this_thread::sleep_for(
+                        std::chrono::milliseconds(30)
+                    );
+                }
+            }
+
+       
+            std::this_thread::sleep_for(
+                std::chrono::milliseconds(30)
+            );
         }
 
         return true;
@@ -139,8 +167,6 @@ bool NetworkClient::ConnectToServer(
 
     return true;
 }
-
-
 
 
 bool NetworkClient::SendMessage(
@@ -288,8 +314,8 @@ bool NetworkClient::ReceiveMessage(
 }
 
 
-bool NetworkClient::ReceiveSceneData(
-    std::vector<NetworkSceneData>& scenes)
+bool NetworkClient::ReceiveSceneData(std::vector<NetworkSceneData>& scenes,
+    std::function<void(uint32_t, uint32_t)> onProgress)
 {
     // Receive message type
     uint32_t networkType = 0;
@@ -333,13 +359,39 @@ bool NetworkClient::ReceiveSceneData(
         return false;
     }
 
+    cout << "Expected scene data size: "
+        << payloadSize << " bytes\n";
+
     // Receive serialized scene data
     std::vector<char> serializedData(payloadSize);
+
+    //if (!ReceiveAll(
+    //    clientSocket,
+    //    serializedData.data(),
+    //    static_cast<int>(payloadSize)))
+    //{
+    //    cout << "Failed to receive serialized scene data!\n";
+    //    return false;
+    //}
 
     if (!ReceiveAll(
         clientSocket,
         serializedData.data(),
-        static_cast<int>(payloadSize)))
+        static_cast<int>(payloadSize),
+        [&](int received, int total)
+        {
+            if (onProgress) {
+                onProgress(static_cast<uint32_t>(received),
+                           static_cast<uint32_t>(total)
+                );
+            }
+            float progress = (static_cast<float>(received) / total) * 100.0f;
+
+            cout << "\rReceiving scene data: "
+                << static_cast<int>(progress) << "%"
+                << " (" << received << " / " << total << " bytes)"
+                << std::flush;
+        }))
     {
         cout << "Failed to receive serialized scene data!\n";
         return false;

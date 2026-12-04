@@ -4,7 +4,7 @@
 
 #include "../../stb_image.h"
 
-SceneBarUI::SceneBarUI() {
+SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 	const char* paths[] = {
 		"Assets/AemeathGame.gif",
 		"Assets/CartethyiaPuppet.gif",
@@ -29,7 +29,7 @@ SceneBarUI::~SceneBarUI() {
 
 void SceneBarUI::draw() {
 	ImGui::SetNextWindowPos(ImVec2(0, 0));
-	ImGui::SetNextWindowSize(ImVec2(ImGui::GetIO().DisplaySize.x, 160));
+	ImGui::SetNextWindowSize(ImVec2(ImGui::GetIO().DisplaySize.x, 200));
 
 	ImGui::Begin("Scene", nullptr,
 		ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
@@ -48,15 +48,17 @@ void SceneBarUI::draw() {
 			if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)s.thumbnailTexture, thumbnailSize,
 				ImVec2(0, 1), ImVec2(1, 0))){ 
 				_activeScene = i;
+				s.sceneLoaded = true;
 			}
 		}
 		else {
 			if (ImGui::Button(s.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 				_activeScene = i;
+				s.sceneLoaded = true;
 			}
 		}
 
-		if (i == _activeScene || _activeScene == VIEW_ALL) {
+		if (i == _activeScene || (_activeScene == VIEW_ALL && s.sceneLoaded)) {
 			ImVec2 min = ImGui::GetItemRectMin();
 			ImVec2 max = ImGui::GetItemRectMax();
 
@@ -69,17 +71,47 @@ void SceneBarUI::draw() {
 			);
 		}
 
+		SceneProgress& sceneProgress = _networkProgress.scenes[i];
+
+		uint32_t received = sceneProgress.bytesReceived.load();
+		uint32_t total = sceneProgress.totalBytes.load();
+
+		bool completed = sceneProgress.completed.load();
+		bool failed = sceneProgress.failed.load();
+
+		float progress = 0.0f;
+
+		if (total > 0) {
+			progress = static_cast<float>(received) /
+				static_cast<float>(total);
+		}
+
+		if (completed) {
+			progress = 1.0f;
+		}
+
 		ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
-		ImGui::ProgressBar(s.progress, ImVec2(thumbnailSize.x + 8, 8), "");
+		ImGui::ProgressBar(progress, ImVec2(thumbnailSize.x + 8, 8), "");
 		ImGui::PopStyleColor();
 
-		/*ImGui::BeginDisabled(!s.isLoaded);*/
+		if (failed) {
+			ImGui::Text("Loading failed.");
+		}
+		else if (completed) {
+			ImGui::Text("Loading Complete.");
+		}
+		else if (total > 0 ) {
+			ImGui::Text("%u / %u bytes", received, total);
+		}
 
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
-			if (i == _activeScene) {
+			if (i == _activeScene || _activeScene == VIEW_ALL) {
 				std::cout << "Unload";
 				s.sceneLoaded = false;
-				_activeScene = -1;
+
+				if (i == _activeScene) {
+					_activeScene = -1;
+				}
 			}
 		}
 
@@ -90,6 +122,10 @@ void SceneBarUI::draw() {
 
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 		_activeScene = VIEW_ALL;
+		for (auto& scene : _scenes) {
+			scene.sceneLoaded = true;
+
+		}
 		std::cout << "Loaded all scenes\n";
 	}
 

@@ -4,6 +4,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Common/">
+    <File Path="../Common/NetworkProgress.h" />
     <File Path="../Common/NetworkSceneData.h" />
     <File Path="../Common/NetworkSceneSerializer.cpp" />
     <File Path="../Common/NetworkSceneSerializer.h" />

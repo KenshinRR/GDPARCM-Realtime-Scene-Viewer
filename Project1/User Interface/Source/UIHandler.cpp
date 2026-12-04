@@ -4,10 +4,10 @@
 #include "../Include/TestUI.h"
 #include "../Include/SceneBarUI.h"
 
-UIHandler::UIHandler(GLFWwindow* window) {
+UIHandler::UIHandler(GLFWwindow* window, NetworkProgress& networkProgress) {
 	IMGUISetUp(window);
 
-	UI* ui = new SceneBarUI();
+	UI* ui = new SceneBarUI(networkProgress);
 	_uiList.push_back(ui);
 }
 
