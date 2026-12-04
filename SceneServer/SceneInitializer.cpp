@@ -432,9 +432,6 @@ void SceneInitializer::InitializeScene_1()
     vecModels[0]->setPosition({ 0,0,-5 });
     vecModels[1]->setPosition({ -5,-5,-10 });
     vecModels[2]->setPosition({ -8,-5,-10 });
-    vecModels[3]->setPosition({ 5,-10,-15 });
-    vecModels[4]->setPosition({ -3,-15,-20 });
-    vecModels[5]->setPosition({ 8,0,-20 });
 
 
     //      OBJ CREATION
@@ -489,8 +486,6 @@ void SceneInitializer::InitializeScene_2()
     texturePaths.push_back("3D/DualStriker.png");
     texturePaths.push_back("3D/GalactixRacer.png");
     texturePaths.push_back("3D/InfraredFurtive.png");
-    texturePaths.push_back("3D/RedFighter.png");
-    texturePaths.push_back("3D/Transtellar.png");
 
     for (const char* texturePath : texturePaths) {
         vecTextures.push_back(createTexture(texturePath));
@@ -507,8 +502,6 @@ void SceneInitializer::InitializeScene_2()
     vecPaths.push_back("3D/DualStriker.obj");
     vecPaths.push_back("3D/GalactixRacer.obj");
     vecPaths.push_back("3D/InfraredFurtive.obj");
-    vecPaths.push_back("3D/RedFighter.obj");
-    vecPaths.push_back("3D/Transtellar.obj");
     int posIndex = 0;
 
     std::vector<Model3D*> vecModels;
@@ -534,7 +527,6 @@ void SceneInitializer::InitializeScene_2()
     vecModels[2]->setPosition({ -8,-5,-10 });
     vecModels[3]->setPosition({ 5,-10,-15 });
     vecModels[4]->setPosition({ -3,-15,-20 });
-    vecModels[5]->setPosition({ 8,0,-20 });
 
 
     //      OBJ CREATION
@@ -559,7 +551,7 @@ void SceneInitializer::InitializeScene_2()
             SceneData("Scene 2", vecModels, brightness)
         );
 
-        std::cout << "Loaded Scene 5\n";
+        std::cout << "Loaded Scene 2\n";
     }
 }
 
@@ -578,6 +570,10 @@ void SceneInitializer::InitializeScene_3()
     texturePaths.push_back("3D/RedFighter.png");
     texturePaths.push_back("3D/Transtellar.png");
 
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
     for (const char* texturePath : texturePaths) {
         vecTextures.push_back(createTexture(texturePath));
     }
@@ -592,6 +588,10 @@ void SceneInitializer::InitializeScene_3()
     vecPaths.push_back("3D/MicroRecon.obj");
     vecPaths.push_back("3D/DualStriker.obj");
     vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+
     vecPaths.push_back("3D/InfraredFurtive.obj");
     vecPaths.push_back("3D/RedFighter.obj");
     vecPaths.push_back("3D/Transtellar.obj");
@@ -621,6 +621,10 @@ void SceneInitializer::InitializeScene_3()
     vecModels[3]->setPosition({ 5,-10,-15 });
     vecModels[4]->setPosition({ -3,-15,-20 });
     vecModels[5]->setPosition({ 8,0,-20 });
+
+    vecModels[3]->setPosition({ 15,-10,-15 });
+    vecModels[4]->setPosition({ -13,-15,-20 });
+    vecModels[5]->setPosition({ 18,0,-20 });
 
 
     //      OBJ CREATION
@@ -664,6 +668,12 @@ void SceneInitializer::InitializeScene_4()
     texturePaths.push_back("3D/RedFighter.png");
     texturePaths.push_back("3D/Transtellar.png");
 
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
     for (const char* texturePath : texturePaths) {
         vecTextures.push_back(createTexture(texturePath));
     }
@@ -676,6 +686,12 @@ void SceneInitializer::InitializeScene_4()
     std::vector<std::string> vecPaths;
     vecPaths.push_back("3D/CamoStellarJet.obj");
     vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+
     vecPaths.push_back("3D/DualStriker.obj");
     vecPaths.push_back("3D/GalactixRacer.obj");
     vecPaths.push_back("3D/InfraredFurtive.obj");
@@ -707,6 +723,12 @@ void SceneInitializer::InitializeScene_4()
     vecModels[3]->setPosition({ 5,-10,-15 });
     vecModels[4]->setPosition({ -3,-15,-20 });
     vecModels[5]->setPosition({ 8,0,-20 });
+
+    vecModels[1]->setPosition({ -5,-5,-15 });
+    vecModels[2]->setPosition({ -8,-5,-15 });
+    vecModels[3]->setPosition({ 5,-10,-20 });
+    vecModels[4]->setPosition({ -3,-15,-25 });
+    vecModels[5]->setPosition({ 8,0,-25 });
 
 
     //      OBJ CREATION
