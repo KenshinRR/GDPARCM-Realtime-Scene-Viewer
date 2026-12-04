@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#define VIEW_ALL 5
+
 struct TestScene {
     std::string name;
     unsigned int thumbnailTexture = 0;
