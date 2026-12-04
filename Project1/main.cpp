@@ -32,9 +32,10 @@
 #include "User Interface/Include/UIHandler.h"
 #include "Networking/NetworkClient.h"
 #include "../Common/NetworkProtocol.h"
-#include <vector>
+#include "../Common/NetworkProgress.h"
 #include "../Common/NetworkSceneData.h"
 #include <fstream>
+#include <thread>
 
 //general movement
 // 
@@ -649,40 +650,127 @@ int main()
         return -1;
     }
 
-    // Request Scene 1-ALL
-    if (!client.SendMessage(
-        MessageType::REQUEST_SCENE,
-        "ALL")) // change this specifically
-    {
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }
+    ////////////////////////////////////////////////////////////////////////////
+    //
+    // SCENE LOAD PROGRESS BAR AND UI
+    //
+    /////////////////////////////////////////////////////////////////////////////
+
+    NetworkProgress networkProgress;
+
+    // Receive scene data from server
+    std::vector<NetworkSceneData> receivedScenes;
+
+    UIHandler* ui = new UIHandler(window, networkProgress);
+
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    ui->Draw();
+
+    glfwSwapBuffers(window);
+    glfwPollEvents();
+
+    std::atomic<bool> networkFinished{ false };
+    std::atomic<bool> networkSucceeded{ false };
+    
+    ////////////////////////////////////////////////////////////////////////////
+    // 
+    // Network Thread
+    //
+    ////////////////////////////////////////////////////////////////////////////
+
+    std::thread networkThread([&]() {
+        bool success = true;
+
+        for (size_t i = 0; i < SCENE_COUNT; i++) {
+            SceneProgress& sceneProgress = networkProgress.scenes[i];
+
+            sceneProgress.bytesReceived.store(0);
+            sceneProgress.totalBytes.store(0);
+            sceneProgress.completed.store(false);
+            sceneProgress.failed.store(false);
+
+            std::string sceneID = std::to_string(i + 1);
+
+            // Request Scene 1-ALL
+            if (!client.SendMessage(
+                MessageType::REQUEST_SCENE,
+                sceneID)) // change this specifically
+            {
+                //client.Shutdown();
+                //glfwTerminate();
+                //return -1;
+                sceneProgress.failed.store(true);
+                success = false;
+                break;
+            }
+
+            std::vector<NetworkSceneData> currentScene;
+
+            if (!client.ReceiveSceneData(
+                currentScene,
+                [&sceneProgress](uint32_t received, uint32_t total)
+                {
+                    sceneProgress.totalBytes.store(total);
+                    sceneProgress.bytesReceived.store(received);
+                }))
+            {
+                sceneProgress.failed.store(true);
+                success = false;
+                break;
+            }
+
+            sceneProgress.completed.store(true);
+
+            receivedScenes.insert(
+                receivedScenes.end(),
+                currentScene.begin(),
+                currentScene.end()
+            );
+        }
+
+        networkSucceeded.store(success);
+        networkFinished.store(true);
+
+        });
+
+
+
+
+    //// Request Scene 1-ALL
+    //if (!client.SendMessage(
+    //    MessageType::REQUEST_SCENE,
+    //    "1")) // change this specifically
+    //{
+    //    client.Shutdown();
+    //    glfwTerminate();
+    //    return -1;
+    //}
 
     // Receive server response
    // Receive scene data from server
-    std::vector<NetworkSceneData> receivedScenes;
+    /*std::vector<NetworkSceneData> receivedScenes;
 
     if (!client.ReceiveSceneData(receivedScenes))
     {
         client.Shutdown();
         glfwTerminate();
         return -1;
-    }
+    }*/
 
     //TESTING
     // Request Scene 1 again using the same connection
-    if (!client.SendMessage(
+    /*if (!client.SendMessage(
         MessageType::REQUEST_SCENE,
         "1"))
     {
         client.Shutdown();
         glfwTerminate();
         return -1;
-    }
+    }*/
 
     // Receive the second response
-    std::vector<NetworkSceneData> secondReceivedScenes;
+    /*std::vector<NetworkSceneData> secondReceivedScenes;
 
     if (!client.ReceiveSceneData(secondReceivedScenes))
     {
@@ -693,7 +781,7 @@ int main()
 
     std::cout << "Second request received "
         << secondReceivedScenes.size()
-        << " scene(s).\n";
+        << " scene(s).\n";*/
 
 	// Print received scene data
 
@@ -724,9 +812,6 @@ int main()
 
 
 ////////////////////////////////////
-
-
-    UIHandler* ui = new UIHandler(window);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -796,6 +881,10 @@ int main()
 
         /* Poll for and process events */
         glfwPollEvents();
+    }
+
+    if (networkThread.joinable()) {
+        networkThread.join();
     }
 
     // Close network connection

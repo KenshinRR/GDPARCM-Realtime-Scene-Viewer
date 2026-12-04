@@ -3,6 +3,7 @@
 #include <winsock2.h>
 #include <string>
 #include <vector>
+#include <functional>
 
 #include "../../Common/NetworkProtocol.h"
 #include "../../Common/NetworkSceneData.h"
@@ -16,7 +17,8 @@ public:
     bool SendMessage(MessageType type, const std::string& message);
     bool ReceiveMessage(MessageType& type, std::string& message);
 
-    bool ReceiveSceneData(std::vector<NetworkSceneData>& scenes);
+    bool ReceiveSceneData(std::vector<NetworkSceneData>& scenes,
+        std::function<void(uint32_t, uint32_t)> onProgress = {});
 
     void Shutdown();
 
