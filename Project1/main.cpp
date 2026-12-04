@@ -702,7 +702,7 @@ int main()
     /////////////////////////////////////////////////////////////////////////////////////
 
     //set cursor to NONEXISTANT and make mouse events be called
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    //glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_CAPTURED);
     glfwSetCursorPosCallback(window, mouse_callback);
 
 

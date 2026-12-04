@@ -6,7 +6,7 @@
 class UI {
 public:
 	UI();
-	~UI();
+	virtual ~UI();
 public:
 	virtual void draw() = 0;
 };
