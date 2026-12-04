@@ -489,3 +489,8 @@ void SceneInitializer::Stop()
         }
     }
 }
+
+std::vector<SceneData*> SceneInitializer::getSceneData()
+{
+    return sceneDatas;
+}
