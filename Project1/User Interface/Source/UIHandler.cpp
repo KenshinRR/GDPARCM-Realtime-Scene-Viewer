@@ -7,9 +7,7 @@
 UIHandler::UIHandler(GLFWwindow* window) {
 	IMGUISetUp(window);
 
-	UI* ui = new TestUI();
-	_uiList.push_back(ui);
-	ui = new SceneBarUI();
+	UI* ui = new SceneBarUI();
 	_uiList.push_back(ui);
 }
 

@@ -77,11 +77,32 @@ float brightness = 0.5f;
 float height = 1280.f;
 float width = 1280.f;
 
+// mouse
+bool rightMouseButton = false;
+
 //      CAMERA
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 
+void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
+    if (GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
+        rightMouseButton = true;
+        firstMouse = true;
+        //set cursor to NONEXISTANT and make mouse events be called
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+    else if (GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
+        rightMouseButton = false;
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+}
+
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 {
+
+    if (!rightMouseButton) {
+        return;
+    }
+
     float xpos = (float)xposIn;
     float ypos = (float)yposIn;
 
@@ -600,12 +621,9 @@ int main()
 
     /////////////////////////////////////////////////////////////////////////////////////
 
-    //set cursor to NONEXISTANT and make mouse events be called
-    //glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_CAPTURED);
+
     glfwSetCursorPosCallback(window, mouse_callback);
-
-
-
+    glfwSetMouseButtonCallback(window, on_mouse_click);
 
 
     //SET BINDINGS TO NULL
