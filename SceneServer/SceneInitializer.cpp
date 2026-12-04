@@ -12,6 +12,9 @@
 #include <cmath>
 #include <vector>
 
+#include <mutex>
+#include <thread>
+
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
@@ -475,6 +478,9 @@ void SceneInitializer::RunInialization()
     InitializeContext();
 
     // Threads
+    // 
+    // Create worker thread to process this particle's run function
+    //worker = std::thread()
 }
 
 void SceneInitializer::Stop()
@@ -490,7 +496,7 @@ void SceneInitializer::Stop()
     }
 }
 
-std::vector<SceneData*> SceneInitializer::getSceneData()
+std::vector<SceneData> SceneInitializer::getSceneData()
 {
     return sceneDatas;
 }

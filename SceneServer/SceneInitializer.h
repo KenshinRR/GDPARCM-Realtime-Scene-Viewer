@@ -11,7 +11,7 @@ public:
 	//Vector for holding the Models
 	std::vector<Model3D*> vecModels;
 
-	std::vector<SceneData*> sceneDatas;
+	std::vector<SceneData> sceneDatas;
 
 	std::mutex mtx;
 	std::thread worker;
@@ -27,12 +27,16 @@ private:
 
 
 	void InitializeContext();
-	void InitializeScene();
+	void InitializeScene_1();
+	void InitializeScene_2();
+	void InitializeScene_3();
+	void InitializeScene_4();
+	void InitializeScene_5();
 
 public:
 	void RunInialization();
 	void Stop();
 
-	std::vector<SceneData*> getSceneData();
+	std::vector<SceneData> getSceneData();
 };
 
