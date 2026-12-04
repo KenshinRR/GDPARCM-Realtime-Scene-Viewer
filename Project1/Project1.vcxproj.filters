@@ -24,6 +24,7 @@
     <ClCompile Include="User Interface\Source\TestUI.cpp" />
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
+    <ClCompile Include="..\Common\NetworkSceneSerializer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />

@@ -151,6 +151,13 @@ std::vector<GLfloat> SceneInitializer::getFullVertexData(std::string fileName)
         path.c_str()
     );
 
+    //temp
+    std::cout << "Loading OBJ: " << fileName << "\n";
+    std::cout << "Success: " << success << "\n";
+    std::cout << "Shapes: " << shapes.size() << "\n";
+    std::cout << "Warning: " << warning << "\n";
+    std::cout << "Error: " << error << "\n";
+    ///
 
     //vector to hold our tangents
     std::vector<glm::vec3> tangents;
@@ -387,7 +394,563 @@ void SceneInitializer::InitializeContext()
 
 void SceneInitializer::InitializeScene_1()
 {
-    std::cout << "Loading Objects!\n";
+    std::cout << "Loading Scene 1!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+    //Val
+     std::vector<NetworkModelData> networkModels;
+
+  for (std::string path : vecPaths)
+{
+    std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+    vecModels.push_back(new Model3D(
+        { posIndex, 0, -10 },
+        fullVertexData,
+        "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+    ));
+
+
+    //new stuff
+    NetworkModelData networkModel;
+    networkModel.modelPath = path;
+    networkModel.texturePath = texturePaths[networkModels.size()];
+    networkModels.push_back(networkModel);
+    /////////////
+    posIndex -= 1.f;
+}
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+
+
+    //new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -10;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -10;
+    //////
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT VARIABLES
+
+    glm::vec3 lightColor = glm::vec3(1, 1, 1);
+
+    float ambientStr = 0.5f;
+
+    glm::vec3 ambientColor = lightColor;
+
+    float specStr = 0.5f;
+
+    float specPhong = 16;
+
+    //      LIGHT
+    float brightness = 0.5f;
+    /*PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
+    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);*/
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 1", vecModels, brightness)
+        );
+
+        // new stuff
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 1;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+
+        ////////////
+
+        std::cout << "Loaded Scene 1\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_2()
+{
+    std::cout << "Loading Scene 2!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+    // new shit
+    std::vector<NetworkModelData> networkModels;
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+
+		//new stuff
+        NetworkModelData networkModel;
+        networkModel.modelPath = path;
+        networkModel.texturePath = texturePaths[networkModels.size()];
+
+        networkModels.push_back(networkModel);
+        ////////////
+
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+
+	//new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -10;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -10;
+
+    networkModels[3].positionX = 5;
+    networkModels[3].positionY = -10;
+    networkModels[3].positionZ = -15;
+
+    networkModels[4].positionX = -3;
+    networkModels[4].positionY = -15;
+    networkModels[4].positionZ = -20;
+	///////////
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 2", vecModels, brightness)
+        );
+		// new stuff
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 2;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+		///////////
+        std::cout << "Loaded Scene 2\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_3()
+{
+    std::cout << "Loading Scene 3!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+    //new stuff
+    std::vector<NetworkModelData> networkModels;
+	////////////
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+        //new stuff
+        NetworkModelData networkModel;
+        networkModel.modelPath = path;
+        networkModel.texturePath = texturePaths[networkModels.size()];
+
+        networkModels.push_back(networkModel);
+
+        posIndex -= 1.f;
+        ///////
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+    vecModels[3]->setPosition({ 15,-10,-15 });
+    vecModels[4]->setPosition({ -13,-15,-20 });
+    vecModels[5]->setPosition({ 18,0,-20 });
+    // new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -10;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -10;
+
+    networkModels[3].positionX = 15;
+    networkModels[3].positionY = -10;
+    networkModels[3].positionZ = -15;
+
+    networkModels[4].positionX = -13;
+    networkModels[4].positionY = -15;
+    networkModels[4].positionZ = -20;
+
+    networkModels[5].positionX = 18;
+    networkModels[5].positionY = 0;
+    networkModels[5].positionZ = -20;
+
+    // Models 6–9 retain their constructor positions.
+    networkModels[6].positionX = -6;
+    networkModels[6].positionY = 0;
+    networkModels[6].positionZ = -10;
+
+    networkModels[7].positionX = -7;
+    networkModels[7].positionY = 0;
+    networkModels[7].positionZ = -10;
+
+    networkModels[8].positionX = -8;
+    networkModels[8].positionY = 0;
+    networkModels[8].positionZ = -10;
+
+    networkModels[9].positionX = -9;
+    networkModels[9].positionY = 0;
+    networkModels[9].positionZ = -10;
+    ////
+
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 3", vecModels, brightness)
+        );
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 3;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+        std::cout << "Loaded Scene 3\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_4()
+{
+    std::cout << "Loading Scene 4!\n";
+    //      LOADING THE OBJECTS
+        //textures
+    std::vector<GLuint> vecTextures;
+    std::vector<const char*> texturePaths;
+    texturePaths.push_back("3D/CamoStellarJet.png");
+    texturePaths.push_back("3D/MicroRecon.png");
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    texturePaths.push_back("3D/DualStriker.png");
+    texturePaths.push_back("3D/GalactixRacer.png");
+    texturePaths.push_back("3D/InfraredFurtive.png");
+    texturePaths.push_back("3D/RedFighter.png");
+    texturePaths.push_back("3D/Transtellar.png");
+
+    for (const char* texturePath : texturePaths) {
+        vecTextures.push_back(createTexture(texturePath));
+    }
+
+    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
+    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+
+
+    //getting the paths of obj files
+    std::vector<std::string> vecPaths;
+    vecPaths.push_back("3D/CamoStellarJet.obj");
+    vecPaths.push_back("3D/MicroRecon.obj");
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+
+    vecPaths.push_back("3D/DualStriker.obj");
+    vecPaths.push_back("3D/GalactixRacer.obj");
+    vecPaths.push_back("3D/InfraredFurtive.obj");
+    vecPaths.push_back("3D/RedFighter.obj");
+    vecPaths.push_back("3D/Transtellar.obj");
+    int posIndex = 0;
+
+    std::vector<Model3D*> vecModels;
+    //new s tuff
+    std::vector<NetworkModelData> networkModels;
+    ////
+
+    for (std::string path : vecPaths)
+    {
+        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+        vecModels.push_back(new Model3D(
+            //{posIndex, 0, 0},
+            { posIndex,0,-10 },
+            fullVertexData,
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
+        ));
+        //new stuff
+        NetworkModelData networkModel;
+        networkModel.modelPath = path;
+        networkModel.texturePath = texturePaths[networkModels.size()];
+        networkModels.push_back(networkModel);
+        ///////
+
+
+        posIndex -= 1.f;
+    }
+
+    std::cout << "Setting Positions!\n";
+    //setting the positions of the models
+    vecModels[0]->setPosition({ 0,0,-5 });
+    vecModels[1]->setPosition({ -5,-5,-10 });
+    vecModels[2]->setPosition({ -8,-5,-10 });
+    vecModels[3]->setPosition({ 5,-10,-15 });
+    vecModels[4]->setPosition({ -3,-15,-20 });
+    vecModels[5]->setPosition({ 8,0,-20 });
+
+    vecModels[1]->setPosition({ -5,-5,-15 });
+    vecModels[2]->setPosition({ -8,-5,-15 });
+    vecModels[3]->setPosition({ 5,-10,-20 });
+    vecModels[4]->setPosition({ -3,-15,-25 });
+    vecModels[5]->setPosition({ 8,0,-25 });
+
+    //new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -15;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -15;
+
+    networkModels[3].positionX = 5;
+    networkModels[3].positionY = -10;
+    networkModels[3].positionZ = -20;
+
+    networkModels[4].positionX = -3;
+    networkModels[4].positionY = -15;
+    networkModels[4].positionZ = -25;
+
+    networkModels[5].positionX = 8;
+    networkModels[5].positionY = 0;
+    networkModels[5].positionZ = -25;
+
+    networkModels[6].positionX = -6;
+    networkModels[7].positionX = -7;
+    networkModels[8].positionX = -8;
+    networkModels[9].positionX = -9;
+    networkModels[10].positionX = -10;
+    networkModels[11].positionX = -11;
+
+    for (int i = 6; i < 12; i++)
+    {
+        networkModels[i].positionY = 0;
+        networkModels[i].positionZ = -10;
+    }
+    /////////
+
+    //      OBJ CREATION
+    //      OBJECTS VAO
+    /*std::cout << "Initializing object VAO!\n";
+    for (Model3D* model : vecModels)
+    {
+        model->initVAO();
+    };*/
+
+    //      LIGHT
+    float brightness = 0.5f;
+
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 4", vecModels, brightness)
+        );
+
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 4;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+
+        std::cout << "Loaded Scene 4\n";
+    }
+}
+
+void SceneInitializer::InitializeScene_5()
+{
+    std::cout << "Loading Scene 5!\n";
     //      LOADING THE OBJECTS
         //textures
     std::vector<GLuint> vecTextures;
@@ -419,6 +982,11 @@ void SceneInitializer::InitializeScene_1()
     vecPaths.push_back("3D/Transtellar.obj");
     int posIndex = 0;
 
+    std::vector<Model3D*> vecModels;
+    //new stuff
+    std::vector<NetworkModelData> networkModels;
+    /////
+
     for (std::string path : vecPaths)
     {
         std::vector<GLfloat> fullVertexData = getFullVertexData(path);
@@ -429,6 +997,11 @@ void SceneInitializer::InitializeScene_1()
             fullVertexData,
             "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
         ));
+
+        NetworkModelData networkModel;
+        networkModel.modelPath = path;
+        networkModel.texturePath = texturePaths[networkModels.size()];
+        networkModels.push_back(networkModel);
 
         posIndex -= 1.f;
     }
@@ -443,55 +1016,114 @@ void SceneInitializer::InitializeScene_1()
     vecModels[5]->setPosition({ 8,0,-20 });
 
 
+    // new stuff
+    networkModels[0].positionX = 0;
+    networkModels[0].positionY = 0;
+    networkModels[0].positionZ = -5;
+
+    networkModels[1].positionX = -5;
+    networkModels[1].positionY = -5;
+    networkModels[1].positionZ = -10;
+
+    networkModels[2].positionX = -8;
+    networkModels[2].positionY = -5;
+    networkModels[2].positionZ = -10;
+
+    networkModels[3].positionX = 5;
+    networkModels[3].positionY = -10;
+    networkModels[3].positionZ = -15;
+
+    networkModels[4].positionX = -3;
+    networkModels[4].positionY = -15;
+    networkModels[4].positionZ = -20;
+
+    networkModels[5].positionX = 8;
+    networkModels[5].positionY = 0;
+    networkModels[5].positionZ = -20;
+
+    networkModels[6].positionX = -6;
+    networkModels[6].positionY = 0;
+    networkModels[6].positionZ = -10;
+
+    ///////////
+
     //      OBJ CREATION
     //      OBJECTS VAO
-    std::cout << "Initializing object VAO!\n";
+    /*std::cout << "Initializing object VAO!\n";
     for (Model3D* model : vecModels)
     {
         model->initVAO();
-    };
-
-    //      LIGHT VARIABLES
-
-    glm::vec3 lightColor = glm::vec3(1, 1, 1);
-
-    float ambientStr = 0.5f;
-
-    glm::vec3 ambientColor = lightColor;
-
-    float specStr = 0.5f;
-
-    float specPhong = 16;
+    };*/
 
     //      LIGHT
     float brightness = 0.5f;
-    /*PointLight pointLight(cameraPos + Front, lightColor, ambientStr, ambientColor, specStr, specPhong, brightness);
-    DirectionLight dirLight(cameraPos, lightColor, ambientStr, ambientColor, specStr, specPhong, -WorldUp, 1.f);*/
 
-    SceneData* sceneData = new SceneData(vecModels, brightness);
+    //SceneData* sceneData = new SceneData("Scene 1", vecModels, brightness);
+
+    loadBarrier.arrive_and_wait();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+
+        sceneDatas.push_back(
+            SceneData("Scene 5", vecModels, brightness)
+        );
+        // new stuff
+        NetworkSceneData networkScene;
+        networkScene.sceneID = 5;
+        networkScene.brightness = brightness;
+        networkScene.models = networkModels;
+
+        networkSceneDatas.push_back(networkScene);
+        //////
+
+        std::cout << "Loaded Scene 5\n";
+    }
 }
 
 void SceneInitializer::RunInialization()
 {
     InitializeContext();
 
-    // Threads
-    // 
-    // Create worker thread to process this particle's run function
-    //worker = std::thread()
-}
+    std::vector<std::thread> workers;
 
-void SceneInitializer::Stop()
-{
-    if (running)
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_1,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_2,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_3,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_4,
+        this);
+
+    workers.emplace_back(
+        &SceneInitializer::InitializeScene_5,
+        this);
+
+    // Main thread waits here until all scene threads arrive.
+    loadBarrier.arrive_and_wait();
+
+    std::cout << "All scenes initialized.\n";
+
+    for (auto& worker : workers)
     {
-        running = false;
-
         if (worker.joinable())
         {
             worker.join();
         }
     }
+}
+
+void SceneInitializer::Stop()
+{
+    running = false;
 }
 
 std::vector<SceneData> SceneInitializer::getSceneData()

@@ -3,7 +3,11 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/Common/" />
+  <Folder Name="/Common/">
+    <File Path="../Common/NetworkSceneData.h" />
+    <File Path="../Common/NetworkSceneSerializer.cpp" />
+    <File Path="../Common/NetworkSceneSerializer.h" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="../Common/NetworkProtocol.h" />
   </Folder>

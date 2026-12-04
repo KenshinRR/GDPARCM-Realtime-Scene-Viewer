@@ -17,11 +17,13 @@ int main()
         server.Shutdown();
         return 1;
     }
-
-    server.AcceptClient();
-
-    server.HandleClient();
-
+    while (true)
+    {
+        if (server.AcceptClient())
+        {
+            server.HandleClient();
+        }
+    }
     server.Shutdown();
 
     return 0;
