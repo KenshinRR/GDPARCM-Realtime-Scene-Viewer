@@ -253,50 +253,7 @@ void useTexture(GLuint shaderProg, GLuint texture) {
     glUniform1i(mainObjtex0Address, 0);
 }
 
-void useNormTexture(GLuint shaderProg, GLuint texture) {
-    glActiveTexture(GL_TEXTURE1);
-    GLuint mainObjNORMtex0Address = glGetUniformLocation(shaderProg, "norm_tex");
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(mainObjNORMtex0Address, 1);
-}
 
-
-GLuint createNormTexture(const char* fileName) {
-    int img_width_map, img_height_map, colorChannels_map;
-
-    unsigned char* tex_bytes_norm = stbi_load(
-        fileName,
-        &img_width_map,
-        &img_height_map,
-        &colorChannels_map,
-        0
-    );
-
-    GLuint norm_tex;
-
-    glGenTextures(1, &norm_tex);
-
-    glActiveTexture(GL_TEXTURE1);
-
-    glBindTexture(GL_TEXTURE_2D, norm_tex);
-
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-
-    glTexImage2D(GL_TEXTURE_2D,
-        0,
-        GL_RGB,
-        img_width_map,
-        img_height_map,
-        0,
-        GL_RGB,
-        GL_UNSIGNED_BYTE,
-        tex_bytes_norm);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(tex_bytes_norm);
-
-    return norm_tex;
-}
 
 std::vector<GLfloat> getFullVertexData(std::string fileName) {
     std::string path = fileName;
@@ -564,7 +521,7 @@ int main()
     }
 
     GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
-    GLuint normalMainObjTex = createNormTexture("3D/main_hull_Normal_OpenGL.png");
+   
 
 
     //getting the paths of obj files
@@ -762,10 +719,6 @@ int main()
 
 
 ////////////////////////////////////
-
-
-
-
 
 
     UIHandler* ui = new UIHandler(window);
