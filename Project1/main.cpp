@@ -84,13 +84,13 @@ bool rightMouseButton = false;
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 
 void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
-    if (GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
+    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
         rightMouseButton = true;
         firstMouse = true;
         //set cursor to NONEXISTANT and make mouse events be called
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     }
-    else if (GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
+    else if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
         rightMouseButton = false;
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     }
