@@ -171,9 +171,10 @@
     <ClCompile Include="PerspectiveCamera.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PointLight.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="User Interface\Source\SceneBarUI.cpp" />
-    <ClCompile Include="User Interface\Source\TestUI.cpp" />
+    <ClCompile Include="User Interface\Source\CenterProgressBar.cpp" />
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
   </ItemGroup>
@@ -196,11 +197,12 @@
     <ClInclude Include="PerspectiveCamera.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PointLight.h" />
+    <ClInclude Include="SceneManager.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="tiny_obj_loader.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="User Interface\Include\SceneBarUI.h" />
-    <ClInclude Include="User Interface\Include\TestUI.h" />
+    <ClInclude Include="User Interface\Include\CenterProgressBar.h" />
     <ClInclude Include="User Interface\Include\UI.h" />
     <ClInclude Include="User Interface\Include\UIHandler.h" />
   </ItemGroup>

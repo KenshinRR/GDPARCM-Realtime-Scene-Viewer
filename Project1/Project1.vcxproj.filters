@@ -21,10 +21,11 @@
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="User Interface\Source\SceneBarUI.cpp" />
-    <ClCompile Include="User Interface\Source\TestUI.cpp" />
+    <ClCompile Include="User Interface\Source\CenterProgressBar.cpp" />
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
     <ClCompile Include="..\Common\NetworkSceneSerializer.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
@@ -49,9 +50,10 @@
     <ClInclude Include="tiny_obj_loader.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="User Interface\Include\SceneBarUI.h" />
-    <ClInclude Include="User Interface\Include\TestUI.h" />
+    <ClInclude Include="User Interface\Include\CenterProgressBar.h" />
     <ClInclude Include="User Interface\Include\UI.h" />
     <ClInclude Include="User Interface\Include\UIHandler.h" />
+    <ClInclude Include="SceneManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="imgui.ini" />

@@ -4,6 +4,9 @@
 
 #include "../../stb_image.h"
 
+#include "../Include/CenterProgressBar.h"
+#include "../../SceneManager.h"
+
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
@@ -46,7 +49,7 @@ void SceneBarUI::draw() {
 
 		ImVec2 pos = ImGui::GetCursorPos();
 
-		// thumbnail button
+		// scene preview button
 		sceneRenderButton(i, s, thumbnailSize);
 
 		// puts border/highlights on the scene that was selected
@@ -65,6 +68,7 @@ void SceneBarUI::draw() {
 
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 		_activeScene = VIEW_ALL;
+		_centerProgressBar->allScenes();
 		for (auto& scene : _scenes) {
 			scene.sceneRendered = scene.sceneLoaded;
 		}
@@ -74,19 +78,26 @@ void SceneBarUI::draw() {
 	ImGui::End();
 }
 
+void SceneBarUI::assignCenterProgressBar(CenterProgressBar* bar) {
+	_centerProgressBar = bar;
+}
+
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	// click image/thumbnail to render scene
-	if (scene.thumbnailTexture != 0) {
-		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
-			ImVec2(0, 1), ImVec2(1, 0)) && scene.sceneLoaded) {
-			unrenderScene(sceneIndex, scene);
-			renderScene(sceneIndex, scene);
+	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
+		ImVec2(0, 1), ImVec2(1, 0))) {
+		if (!scene.sceneLoaded) {
+			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
+			_centerProgressBar->singleScene(sceneIndex);
+			
+			return;
 		}
-	} // put buttons instead if images failed to load
-	else {
-		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)) && scene.sceneLoaded) {
+
+		if (!scene.sceneRendered) {
+			// unrender current rendered scene if there are any
 			unrenderScene(sceneIndex, scene);
 			renderScene(sceneIndex, scene);
+			SceneManager::getInstance().setScene(sceneIndex);
 		}
 	}
 }
@@ -204,6 +215,11 @@ void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
 	std::cout << "Render Scene " + sceneIndex + 1 << std::endl;
 	_activeScene = sceneIndex;
 	scene.sceneRendered = true;
+}
+
+void SceneBarUI::showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+
+
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {

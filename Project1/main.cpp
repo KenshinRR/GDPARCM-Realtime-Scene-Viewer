@@ -36,6 +36,7 @@
 #include "../Common/NetworkSceneData.h"
 #include <fstream>
 #include <thread>
+#include "SceneManager.h"
 
 //general movement
 // 
@@ -87,7 +88,7 @@ bool rightMouseButton = false;
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 std::vector<std::vector<Model3D*>> scenes(5);
 
-int sceneToShow = 0;
+
 
 
 std::vector<GLfloat> getFullVertexData(std::string fileName) {
@@ -438,21 +439,21 @@ void processInput(GLFWwindow* window)
         cameraPos += Right * cameraSpeed;
 
     if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
-        sceneToShow = 0;
+        SceneManager::getInstance().setScene(0);
 
     if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS)
-        sceneToShow = 1;
+        SceneManager::getInstance().setScene(1);
 
     if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS)
-        sceneToShow = 2;
+        SceneManager::getInstance().setScene(2);
 
     if (glfwGetKey(window, GLFW_KEY_4) == GLFW_PRESS)
-        sceneToShow = 3;
+        SceneManager::getInstance().setScene(3);
 
 
 
     if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
-        sceneToShow = 4;
+        SceneManager::getInstance().setScene(4);
     if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)
         addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
     //std::cout << "Current scene: " << sceneToShow << std::endl;
@@ -814,12 +815,13 @@ int main()
         //updating the point light position
         pointLight.setPosition(cameraPos + Front);
         pointLight.setBrightness(brightness);
+        int test = SceneManager::getInstance().getScene();
 
-        if (sceneToShow >= 0 && sceneToShow < scenes.size())
+        if (SceneManager::getInstance().getScene() >= 0 && SceneManager::getInstance().getScene() < scenes.size())
         {
-            if (!scenes[sceneToShow].empty())
+            if (!scenes[SceneManager::getInstance().getScene()].empty())
             {
-                for (Model3D* model : scenes[sceneToShow])
+                for (Model3D* model : scenes[SceneManager::getInstance().getScene()])
                 {
                     model->getShader()->use();
 
