@@ -27,6 +27,8 @@ protected:
 	GLuint VAO, VBO;
 	std::vector<GLfloat> fullVertexData;
 
+	std::string modelPath;
+	std::string texturePath;
 public:
 	Model3D(glm::vec3 position,
 		const char* vertexPath,
@@ -56,4 +58,7 @@ public:
 	unsigned int getShaderID();
 	float getYrot();
 	glm::vec3 getPosition();
+
+	std::string getModelPath() { return modelPath; }
+	std::string getTexturePath() { return texturePath; }
 };
