@@ -10,6 +10,10 @@ public:
 
     void setSceneLoadState(bool state,int sceneNumber);
     bool getSceneLoadState(int sceneNumber);
+
+    bool checkAllScenes();
+    void setLoadAll(bool cond);
+    bool getLoadAll();
 private:
     SceneManager();
     ~SceneManager();
@@ -19,5 +23,6 @@ private:
 public:
     std::vector<bool> sceneLoadState;
     int sceneToShow = 0;
+    bool loadAll = false;
 };
 
