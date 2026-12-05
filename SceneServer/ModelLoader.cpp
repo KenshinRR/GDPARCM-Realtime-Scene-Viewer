@@ -251,9 +251,9 @@ void ModelLoader::LoadModels()
     vecPaths.push_back("3D/RedFighter.obj"); // 6
     vecPaths.push_back("3D/Transtellar.obj"); // 7
 
-    vecPaths.push_back("3D/armadillo.obj");
-    vecPaths.push_back("3D/teapot.obj");
-    vecPaths.push_back("3D/statue.obj");
+    vecPaths.push_back("3D/armadillo.obj"); // 8
+    vecPaths.push_back("3D/teapot.obj"); // 9
+    vecPaths.push_back("3D/statue.obj"); // 10
     vecPaths.push_back("3D/bunny.obj"); // 11
 
     for (std::string path : vecPaths)

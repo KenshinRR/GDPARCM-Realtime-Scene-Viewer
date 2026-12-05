@@ -409,6 +409,7 @@ bool NetworkClient::ReceiveSceneData(std::vector<NetworkSceneData>& scenes,
     }
 
     cout << "Scene data deserialized successfully!\n";
+    cout << "Scene ID: " << scenes[0].sceneID << "\n";
     cout << "Number of scenes received: " << scenes.size() << "\n";
 
     return true;
