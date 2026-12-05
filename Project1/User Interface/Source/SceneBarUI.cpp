@@ -67,16 +67,23 @@ void SceneBarUI::draw() {
 	}
 
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
-		_activeScene = VIEW_ALL;
+	/*	_activeScene = VIEW_ALL;
 		_centerProgressBar->allScenes();
 		for (auto& scene : _scenes) {
 			scene.sceneRendered = scene.sceneLoaded;
 		}
-		std::cout << "Viewing all scenes" << std::endl;
+		std::cout << "Viewing all scenes" << std::endl;*/
+
+		// remove individual pending scenes
+		_pendingScene = -1;
+
+		_pendingAll = true;
+
+		_centerProgressBar->allScenes();
 	}
 
 	checkPendingScene();
-
+	checkPendingViewAll();
 	ImGui::End();
 }
 
@@ -88,7 +95,9 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 	// click image/thumbnail to render scene
 	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
 		ImVec2(0, 1), ImVec2(1, 0))) {
+
 		_pendingScene = sceneIndex;
+
 		if (!scene.sceneLoaded) {
 			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
 			
@@ -97,6 +106,12 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			return;
 		}
 		
+		if (_activeScene == VIEW_ALL) {
+			unrenderScene();
+			renderScene(sceneIndex, scene);
+			SceneManager::getInstance().setScene(sceneIndex);
+			return;
+		}
 
 		if (!scene.sceneRendered) {
 			// unrender current rendered scene if there are any
@@ -231,6 +246,18 @@ void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
 	scene.sceneRendered = true;
 }
 
+void SceneBarUI::renderAllScenes() {
+	_activeScene = VIEW_ALL;
+
+	for (Scene& scene : _scenes) {
+		scene.sceneRendered = scene.sceneLoaded;
+	}
+
+	std::cout << "Rendering all scenes" << std::endl;
+
+
+}
+
 void SceneBarUI::checkPendingScene() {
 	if (_pendingScene == -1) {
 		return;
@@ -262,6 +289,31 @@ void SceneBarUI::checkPendingScene() {
 	renderScene(_pendingScene, scene);
 
 	_pendingScene = -1;
+}
+
+void SceneBarUI::checkPendingViewAll() {
+	if (!_pendingAll) {
+		return;
+	}
+
+	if (!allScenesLoaded()) {
+		return;
+	}
+
+	_pendingAll = false;
+
+	_centerProgressBar->hide();
+	renderAllScenes();
+}
+
+bool SceneBarUI::allScenesLoaded() {
+	for (const Scene& scene : _scenes) {
+		if (!scene.sceneLoaded) {
+			return false;
+		}
+	}
+
+	return !_scenes.empty();
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {

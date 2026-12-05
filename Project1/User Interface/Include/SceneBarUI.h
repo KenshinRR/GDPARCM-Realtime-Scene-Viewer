@@ -38,13 +38,18 @@ private:
 
     void unrenderScene();
     void renderScene(int sceneIndex, Scene& scene);
+    void renderAllScenes();
 
     void checkPendingScene();
-    //void showLargeProgressBarForAll(Scene[] scene, ImVec2 thumbnailSize);
+    void checkPendingViewAll();
+
+    bool allScenesLoaded();
 private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
     int _pendingScene = -1;
+    
+    bool _pendingAll = false;
 
     NetworkProgress& _networkProgress;
     CenterProgressBar* _centerProgressBar;
