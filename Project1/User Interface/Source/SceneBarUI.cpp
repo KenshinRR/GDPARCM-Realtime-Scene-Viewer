@@ -68,13 +68,13 @@ void SceneBarUI::draw() {
 		for (auto& scene : _scenes) {
 			scene.sceneRendered = true;
 		}
-		std::cout << "Viewing all scenes\n";
+		std::cout << "Viewing all scenes" << std::endl;
 	}
 
 	ImGui::End();
 }
 
-void SceneBarUI::sceneRenderButton(int sceneIndex, Scene scene, ImVec2 thumbnailSize) {
+void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	// click image/thumbnail to render scene
 	if (scene.thumbnailTexture != 0) {
 		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
@@ -91,7 +91,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene scene, ImVec2 thumbnail
 	}
 }
 
-void SceneBarUI::sceneProgressBar(int sceneIndex, Scene scene, ImVec2 thumbnailSize) {
+void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 
 	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
 
@@ -133,11 +133,11 @@ void SceneBarUI::sceneProgressBar(int sceneIndex, Scene scene, ImVec2 thumbnailS
 
 }
 
-void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene scene, ImVec2 thumbnailSize) {
+void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	if (scene.sceneLoaded) {
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
 			if (sceneIndex == _activeScene || _activeScene == VIEW_ALL) {
-				std::cout << "Unload Scene " + sceneIndex << "\n";
+				std::cout << "Unload Scene " + sceneIndex << std::endl;
 				scene.sceneLoaded = false;
 				scene.sceneRendered = false;
 
@@ -150,12 +150,12 @@ void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene scene, ImVec2 thumbnailSi
 	}
 	else {
 		if (ImGui::Button("Load Scene", ImVec2(thumbnailSize.x + 8, 0))) {
-			std::cout << "Load Scene " + sceneIndex << "\n";
+			std::cout << "Load Scene " + sceneIndex << std::endl;;
 		}
 	}
 }
 
-void SceneBarUI::sceneLoadedIndicator(int sceneIndex, Scene scene) {
+void SceneBarUI::sceneLoadedIndicator(int sceneIndex, Scene& scene) {
 	if (sceneIndex == _activeScene || (_activeScene == VIEW_ALL && scene.sceneLoaded)) {
 		ImVec2 min = ImGui::GetItemRectMin();
 		ImVec2 max = ImGui::GetItemRectMax();
@@ -174,7 +174,7 @@ unsigned int SceneBarUI::LoadTexture(const std::string& path) {
 	int w, h, channels;
 	unsigned char* data = stbi_load(path.c_str(), &w, &h, &channels, 4);
 	if (!data) {
-		std::cout << "Failed to load scene prevew: " << path << "\n";
+		std::cout << "Failed to load scene prevew: " << path << std::endl;;
 		return 0;
 	}
 
