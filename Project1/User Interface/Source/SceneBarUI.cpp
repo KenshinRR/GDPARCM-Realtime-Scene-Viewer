@@ -4,6 +4,8 @@
 
 #include "../../stb_image.h"
 
+#include "../Include/CenterProgressBar.h"
+
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
@@ -65,6 +67,7 @@ void SceneBarUI::draw() {
 
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 		_activeScene = VIEW_ALL;
+		_centerProgressBar->allScenes();
 		for (auto& scene : _scenes) {
 			scene.sceneRendered = scene.sceneLoaded;
 		}
@@ -74,13 +77,17 @@ void SceneBarUI::draw() {
 	ImGui::End();
 }
 
+void SceneBarUI::assignCenterProgressBar(CenterProgressBar* bar) {
+	_centerProgressBar = bar;
+}
+
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	// click image/thumbnail to render scene
 	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
 		ImVec2(0, 1), ImVec2(1, 0))) {
 		if (!scene.sceneLoaded) {
 			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
-			_pendingScene = sceneIndex;
+			_centerProgressBar->singleScene(sceneIndex);
 			return;
 		}
 
