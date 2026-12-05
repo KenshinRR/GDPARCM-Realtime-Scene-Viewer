@@ -66,7 +66,7 @@ void SceneBarUI::draw() {
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 		_activeScene = VIEW_ALL;
 		for (auto& scene : _scenes) {
-			scene.sceneRendered = true;
+			scene.sceneRendered = scene.sceneLoaded;
 		}
 		std::cout << "Viewing all scenes" << std::endl;
 	}
@@ -136,27 +136,24 @@ void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnail
 void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	if (scene.sceneLoaded) {
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
-			if (sceneIndex == _activeScene || _activeScene == VIEW_ALL) {
-				std::cout << "Unload Scene " + sceneIndex << std::endl;
-				scene.sceneLoaded = false;
-				scene.sceneRendered = false;
 
-				// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
-				if (sceneIndex == _activeScene) {
-					_activeScene = VIEW_NONE;
-				}
+			unloadScene(sceneIndex, scene);
+
+			// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
+			if (sceneIndex == _activeScene) {
+				_activeScene = VIEW_NONE;
 			}
 		}
 	}
 	else {
 		if (ImGui::Button("Load Scene", ImVec2(thumbnailSize.x + 8, 0))) {
-			std::cout << "Load Scene " + sceneIndex << std::endl;;
+			loadScene(sceneIndex, scene);
 		}
 	}
 }
 
 void SceneBarUI::sceneLoadedIndicator(int sceneIndex, Scene& scene) {
-	if (sceneIndex == _activeScene || (_activeScene == VIEW_ALL && scene.sceneLoaded)) {
+	if (scene.sceneRendered) {
 		ImVec2 min = ImGui::GetItemRectMin();
 		ImVec2 max = ImGui::GetItemRectMax();
 
@@ -168,6 +165,34 @@ void SceneBarUI::sceneLoadedIndicator(int sceneIndex, Scene& scene) {
 			3.0f
 		);
 	}
+}
+
+void SceneBarUI::unloadScene(int sceneIndex, Scene& scene) {
+	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
+
+	std::cout << "Unload Scene " + sceneIndex << std::endl;
+	scene.sceneLoaded = false;
+	scene.sceneRendered = false;
+	scene.progress = 0;
+
+	// reset info on that specific scene
+	sceneProgress.bytesReceived.store(0);
+	sceneProgress.totalBytes.store(0);
+	sceneProgress.failed.store(false);
+	sceneProgress.completed.store(false);
+}
+
+void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
+	/*TEMPORARY*/
+	std::cout << "Load Scene " + sceneIndex + 1 << std::endl;;
+
+	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
+
+	scene.sceneLoaded = true;
+	scene.sceneRendered = false;
+	scene.progress = 1;
+
+	sceneProgress.completed.store(true);
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {

@@ -28,6 +28,9 @@ private:
     void SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
 
     void sceneLoadedIndicator(int sceneIndex, Scene& scene);
+
+    void unloadScene(int sceneIndex, Scene& scene);
+    void loadScene(int sceneIndex, Scene& scene);
 private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
