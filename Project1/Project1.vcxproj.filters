@@ -25,6 +25,7 @@
     <ClCompile Include="User Interface\Source\UI.cpp" />
     <ClCompile Include="User Interface\Source\UIHandler.cpp" />
     <ClCompile Include="..\Common\NetworkSceneSerializer.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
@@ -52,6 +53,7 @@
     <ClInclude Include="User Interface\Include\CenterProgressBar.h" />
     <ClInclude Include="User Interface\Include\UI.h" />
     <ClInclude Include="User Interface\Include\UIHandler.h" />
+    <ClInclude Include="SceneManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="imgui.ini" />
