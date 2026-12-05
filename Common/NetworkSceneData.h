@@ -37,4 +37,5 @@ struct NetworkModelObjectData
 {
     std::string modelName;
     std::vector<GLfloat> fullVertexData;
+    std::string texturePath;
 };

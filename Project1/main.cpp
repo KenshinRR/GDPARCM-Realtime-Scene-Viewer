@@ -618,11 +618,11 @@ int main()
         for (size_t i = 0; i < MODEL_OBJECT_COUNT; i++) {
             SceneProgress& sceneProgress = networkProgress.scenes[i];
 
-            std::string modelID = std::to_string(i + 1);
+            //std::string modelID = std::to_string(i + 1);
             // Request Scene 1-ALL
             if (!client.SendMessage(
                 MessageType::REQUEST_OBJECTS,
-                modelID)) // change this specifically
+                "ALL")) // change this specifically
             {
                 //client.Shutdown();
                 //glfwTerminate();
