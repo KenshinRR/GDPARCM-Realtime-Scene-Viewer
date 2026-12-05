@@ -67,12 +67,19 @@ void SceneBarUI::draw() {
 	}
 
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
-		_activeScene = VIEW_ALL;
+		/*	_activeScene = VIEW_ALL;
+			_centerProgressBar->allScenes();
+			for (auto& scene : _scenes) {
+				scene.sceneRendered = scene.sceneLoaded;
+			}
+			std::cout << "Viewing all scenes" << std::endl;*/
+
+			// remove individual pending scenes
+		_pendingScene = -1;
+
+		_pendingAll = true;
+
 		_centerProgressBar->allScenes();
-		for (auto& scene : _scenes) {
-			scene.sceneRendered = scene.sceneLoaded;
-		}
-		std::cout << "Viewing all scenes" << std::endl;
 	}
 
 	checkPendingScene();
@@ -98,7 +105,13 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			SceneManager::getInstance().setScene(sceneIndex);
 			return;
 		}
-		
+
+		if (_activeScene == VIEW_ALL) {
+			unrenderScene();
+			renderScene(sceneIndex, scene);
+			SceneManager::getInstance().setScene(sceneIndex);
+			return;
+		}
 
 		if (!scene.sceneRendered) {
 			// unrender current rendered scene if there are any

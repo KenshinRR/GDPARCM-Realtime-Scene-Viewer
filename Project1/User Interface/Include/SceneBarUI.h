@@ -48,8 +48,6 @@ private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
     int _pendingScene = -1;
-    
-    bool _pendingAll = false;
 
     bool _pendingAll = false;
 

@@ -5,14 +5,14 @@
 #include "../Include/SceneBarUI.h"
 
 UIHandler::UIHandler(GLFWwindow* window, NetworkProgress& networkProgress) {
-	IMGUISetUp(window);
+    IMGUISetUp(window);
 
-	CenterProgressBar* bar = new CenterProgressBar(networkProgress);
-	_uiList.push_back(bar);
+    CenterProgressBar* bar = new CenterProgressBar(networkProgress);
+    _uiList.push_back(bar);
 
-	SceneBarUI* ui = new SceneBarUI(networkProgress);
-	ui->assignCenterProgressBar(bar);
-	_uiList.push_back(ui);
+    SceneBarUI* ui = new SceneBarUI(networkProgress);
+    ui->assignCenterProgressBar(bar);
+    _uiList.push_back(ui);
 }
 
 UIHandler::~UIHandler() {
@@ -20,35 +20,33 @@ UIHandler::~UIHandler() {
 }
 
 void UIHandler::IMGUISetUp(GLFWwindow* window) {
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
 
-	ImGuiIO& io = ImGui::GetIO();
-	(void)io;
+    ImGuiIO& io = ImGui::GetIO();
+    (void)io;
 
-	ImGui::StyleColorsDark();
-	ImGui_ImplGlfw_InitForOpenGL(window, true);
-	ImGui_ImplOpenGL3_Init();
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init();
 }
 
 void UIHandler::Draw() {
-	ImGui_ImplOpenGL3_NewFrame();
-	ImGui_ImplGlfw_NewFrame();
-	ImGui::NewFrame();
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
 
-	for (auto ui : _uiList) {
-		ui->draw();
-	}
+    for (auto ui : _uiList) {
+        ui->draw();
+    }
 
-	ImGui::Render();
-	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
 void UIHandler::ShutDown() {
-	ImGui_ImplOpenGL3_Shutdown();
-	ImGui_ImplGlfw_Shutdown();
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
 
-	ImGui::DestroyContext();
+    ImGui::DestroyContext();
 }
-
-
