@@ -24,7 +24,7 @@ public:
         const std::vector<NetworkModelObjectData>& models
     );
 
-    bool DeserializeModels(
+    static bool DeserializeModels(
         const std::vector<char>& data,
         std::vector<NetworkModelObjectData>& models
     );
