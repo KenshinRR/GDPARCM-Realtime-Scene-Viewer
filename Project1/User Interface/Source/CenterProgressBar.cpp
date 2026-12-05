@@ -1,5 +1,6 @@
 #include "../Include/CenterProgressBar.h"
 #include <string>
+#include <iostream>
 
 CenterProgressBar::CenterProgressBar(const NetworkProgress& progress) : _networkProgress(progress) {
 
@@ -58,6 +59,7 @@ void CenterProgressBar::hide() {
 	_isActive = !_isActive;
 
 	_mode = ProgressMode::NONE;
+
 	if (!_isActive) {
 		
 	}
@@ -97,6 +99,46 @@ void CenterProgressBar::drawSingleBar() {
 }
 
 void CenterProgressBar::drawSummary() {
+	//std::cout << "Pending View All" << std::endl;
 
+	float totalProgress = 0.0f;
+	int completedScenes = 0;
+	
+	for (int i = 0; i < SCENE_COUNT; i++) {
+		const SceneProgress& sceneProgress = _networkProgress.scenes[i];
 
+		// get total and current bytes to update the progress bar
+		uint32_t received = sceneProgress.bytesReceived.load();
+		uint32_t total = sceneProgress.totalBytes.load();
+
+		// check if the loading is completed or failed
+		bool completed = sceneProgress.completed.load();
+		bool failed = sceneProgress.failed.load();
+
+		float progress = 0.0f;
+
+		// updates the progress bar
+		if (total > 0) {
+			progress = static_cast<float>(received) /
+				static_cast<float>(total);
+		}
+
+		// sets it to full bar
+		if (completed) {
+			progress = 1.0f;
+			completedScenes++;
+		}
+
+		totalProgress += progress;
+	}
+
+	float overallProgress = totalProgress / SCENE_COUNT;
+
+	ImGui::Text("Loading All Scenes: %d%%", (static_cast<int>(overallProgress * 100.0f)));
+
+	ImGui::Spacing();
+
+	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
+	ImGui::ProgressBar(overallProgress, ImVec2(-1, -1), "");
+	ImGui::PopStyleColor();
 }
