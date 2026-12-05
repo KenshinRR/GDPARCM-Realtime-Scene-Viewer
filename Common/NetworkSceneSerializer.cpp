@@ -4,6 +4,7 @@
 #include <cstring>
 #include <limits>
 
+#include <glad/glad.h>
 // Maximum values accepted by the serializer.
 namespace
 {
@@ -31,6 +32,17 @@ namespace
     {
         WriteUInt32(data, static_cast<std::uint32_t>(value.size()));
         data.insert(data.end(), value.begin(), value.end());
+    }
+
+    void WriteGLfloat(std::vector<char>& data, GLfloat value)
+    {
+        static_assert(sizeof(GLfloat) == sizeof(std::uint32_t),
+            "Unexpected GLfloat size");
+
+        std::uint32_t bits;
+        std::memcpy(&bits, &value, sizeof(GLfloat));
+
+        WriteUInt32(data, bits);
     }
 
     bool ReadUInt32(
@@ -89,6 +101,23 @@ namespace
 
         return true;
     }
+    bool ReadGLfloat(
+        const std::vector<char>& data,
+        std::size_t& offset,
+        GLfloat& value)
+    {
+        std::uint32_t bits;
+
+        if (!ReadUInt32(data, offset, bits))
+            return false;
+
+        static_assert(sizeof(GLfloat) == sizeof(std::uint32_t));
+
+        std::memcpy(&value, &bits, sizeof(GLfloat));
+
+        return true;
+    }
+
 }
 
 std::vector<char> NetworkSceneSerializer::Serialize(
@@ -99,27 +128,55 @@ std::vector<char> NetworkSceneSerializer::Serialize(
     if (scenes.size() > MAX_SCENES)
         return {};
 
-    WriteUInt32(data, static_cast<std::uint32_t>(scenes.size()));
+    WriteUInt32(
+        data,
+        static_cast<std::uint32_t>(scenes.size()));
 
     for (const NetworkSceneData& scene : scenes)
     {
         if (scene.models.size() > MAX_MODELS_PER_SCENE)
             return {};
 
-        WriteUInt32(data, static_cast<std::uint32_t>(scene.sceneID));
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(scene.sceneID));
+
         WriteFloat(data, scene.brightness);
 
-        WriteUInt32(data, static_cast<std::uint32_t>(scene.models.size()));
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(scene.models.size()));
 
         for (const NetworkModelData& model : scene.models)
         {
             if (model.modelPath.size() > MAX_PATH_LENGTH ||
                 model.texturePath.size() > MAX_PATH_LENGTH)
+            {
                 return {};
+            }
 
+            //
+            // Paths
+            //
             WriteString(data, model.modelPath);
             WriteString(data, model.texturePath);
 
+            //
+            // Vertex data
+            //
+            WriteUInt32(
+                data,
+                static_cast<std::uint32_t>(
+                    model.fullVertexData.size()));
+
+            for (GLfloat value : model.fullVertexData)
+            {
+                WriteGLfloat(data, value);
+            }
+
+            //
+            // Transform data
+            //
             WriteFloat(data, model.positionX);
             WriteFloat(data, model.positionY);
             WriteFloat(data, model.positionZ);
@@ -151,6 +208,7 @@ bool NetworkSceneSerializer::Deserialize(
         return false;
 
     std::size_t offset = 0;
+
     std::uint32_t sceneCount;
 
     if (!ReadUInt32(data, offset, sceneCount))
@@ -164,18 +222,24 @@ bool NetworkSceneSerializer::Deserialize(
     for (std::uint32_t i = 0; i < sceneCount; ++i)
     {
         NetworkSceneData scene;
+
         std::uint32_t sceneID;
         std::uint32_t modelCount;
 
         if (!ReadUInt32(data, offset, sceneID) ||
             !ReadFloat(data, offset, scene.brightness) ||
             !ReadUInt32(data, offset, modelCount))
+        {
             return false;
+        }
 
-        if (sceneID > static_cast<std::uint32_t>(
+        if (sceneID >
+            static_cast<std::uint32_t>(
                 std::numeric_limits<int>::max()) ||
             modelCount > MAX_MODELS_PER_SCENE)
+        {
             return false;
+        }
 
         scene.sceneID = static_cast<int>(sceneID);
 
@@ -185,8 +249,38 @@ bool NetworkSceneSerializer::Deserialize(
 
             if (!ReadString(data, offset, model.modelPath) ||
                 !ReadString(data, offset, model.texturePath))
+            {
+                return false;
+            }
+
+            //
+            // Read fullVertexData
+            //
+            std::uint32_t vertexCount;
+
+            if (!ReadUInt32(data, offset, vertexCount))
                 return false;
 
+            constexpr std::uint32_t MAX_VERTEX_FLOATS = 10'000'000;
+
+            if (vertexCount > MAX_VERTEX_FLOATS)
+                return false;
+
+            model.fullVertexData.reserve(vertexCount);
+
+            for (std::uint32_t k = 0; k < vertexCount; ++k)
+            {
+                GLfloat value;
+
+                if (!ReadGLfloat(data, offset, value))
+                    return false;
+
+                model.fullVertexData.push_back(value);
+            }
+
+            //
+            // Read transform data
+            //
             if (!ReadFloat(data, offset, model.positionX) ||
                 !ReadFloat(data, offset, model.positionY) ||
                 !ReadFloat(data, offset, model.positionZ) ||
@@ -196,18 +290,117 @@ bool NetworkSceneSerializer::Deserialize(
                 !ReadFloat(data, offset, model.scaleX) ||
                 !ReadFloat(data, offset, model.scaleY) ||
                 !ReadFloat(data, offset, model.scaleZ))
+            {
                 return false;
+            }
 
-            scene.models.push_back(model);
+            scene.models.push_back(std::move(model));
         }
 
-        receivedScenes.push_back(scene);
+        receivedScenes.push_back(std::move(scene));
     }
 
-    // Reject incomplete or unexpected trailing data.
+    // Reject incomplete or trailing data.
     if (offset != data.size())
         return false;
 
     scenes = std::move(receivedScenes);
+
+    return true;
+}
+
+std::vector<char> NetworkSceneSerializer::SerializeModels(const std::vector<NetworkModelObjectData>& models)
+{
+    std::vector<char> data;
+
+    // Number of models
+    WriteUInt32(data, static_cast<std::uint32_t>(models.size()));
+
+    for (const auto& model : models)
+    {
+        WriteString(data, model.modelName);
+
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(model.fullVertexData.size()));
+
+        for (GLfloat value : model.fullVertexData)
+        {
+            WriteGLfloat(data, value);
+        }
+    }
+
+    return data;
+}
+
+bool NetworkSceneSerializer::DeserializeModels(
+    const std::vector<char>& data,
+    std::vector<NetworkModelObjectData>& models)
+{
+    std::size_t offset = 0;
+
+    std::uint32_t modelCount;
+
+    if (!ReadUInt32(data, offset, modelCount))
+        return false;
+
+    if (modelCount > MAX_MODELS_PER_SCENE)
+        return false;
+
+    models.clear();
+    models.reserve(modelCount);
+
+    for (std::uint32_t modelIndex = 0;
+        modelIndex < modelCount;
+        ++modelIndex)
+    {
+        NetworkModelObjectData model;
+
+        if (!ReadString(
+            data,
+            offset,
+            model.modelName))
+        {
+            return false;
+        }
+
+        std::uint32_t vertexCount;
+
+        if (!ReadUInt32(
+            data,
+            offset,
+            vertexCount))
+        {
+            return false;
+        }
+
+        // Sanity limit to prevent malformed packets
+        constexpr std::uint32_t MAX_VERTEX_FLOATS = 10'000'000;
+
+        if (vertexCount > MAX_VERTEX_FLOATS)
+            return false;
+
+        model.fullVertexData.reserve(vertexCount);
+
+        for (std::uint32_t vertexIndex = 0;
+            vertexIndex < vertexCount;
+            ++vertexIndex)
+        {
+            GLfloat value;
+
+            if (!ReadGLfloat(
+                data,
+                offset,
+                value))
+            {
+                return false;
+            }
+
+            model.fullVertexData.push_back(value);
+        }
+
+        models.push_back(std::move(model));
+    }
+
     return true;
 }

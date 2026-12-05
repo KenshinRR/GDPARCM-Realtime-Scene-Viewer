@@ -106,7 +106,6 @@ void CenterProgressBar::drawSummary() {
 
 	for (int i = 0; i < SCENE_COUNT; i++) {
 		const SceneProgress& sceneProgress = _networkProgress.scenes[i];
-
 		// get total and current bytes to update the progress bar
 		uint32_t received = sceneProgress.bytesReceived.load();
 		uint32_t total = sceneProgress.totalBytes.load();
@@ -141,4 +140,5 @@ void CenterProgressBar::drawSummary() {
 	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
 	ImGui::ProgressBar(overallProgress, ImVec2(-1, -1), "");
 	ImGui::PopStyleColor();
+
 }

@@ -46,12 +46,12 @@ namespace
         while (totalReceived < length)
         {
             // added for download delay
-            int chunkSize = (std::min)(10, length - totalReceived);
+            /*int chunkSize = (std::min)(10, length - totalReceived);*/
 
             int bytesReceived = recv(
                 socket,
                 data + totalReceived,
-                /*length - totalReceived*/ chunkSize,
+                length - totalReceived /*chunkSize*/,
                 0
             );
 
@@ -78,7 +78,7 @@ namespace
 
        
             std::this_thread::sleep_for(
-                std::chrono::milliseconds(30)
+                std::chrono::milliseconds(10)
             );
         }
 
@@ -409,7 +409,107 @@ bool NetworkClient::ReceiveSceneData(std::vector<NetworkSceneData>& scenes,
     }
 
     cout << "Scene data deserialized successfully!\n";
+    cout << "Scene ID: " << scenes[0].sceneID << "\n";
     cout << "Number of scenes received: " << scenes.size() << "\n";
+
+    return true;
+}
+
+bool NetworkClient::ReceiveModelObjectData(std::vector<NetworkModelObjectData>& models, std::function<void(uint32_t, uint32_t)> onProgress)
+{
+    // Receive message type
+    uint32_t networkType = 0;
+
+    if (!ReceiveAll(
+        clientSocket,
+        reinterpret_cast<char*>(&networkType),
+        sizeof(networkType)))
+    {
+        cout << "Failed to receive scene message type!\n";
+        return false;
+    }
+
+    uint32_t typeValue = ntohl(networkType);
+
+    // Validate response type
+    if (typeValue != static_cast<uint32_t>(MessageType::MODEL_OBJECT_DATA))
+    {
+        cout << "Expected MODEL_OBJECT_DATA response!\n";
+        return false;
+    }
+
+    // Receive payload size
+    uint32_t networkSize = 0;
+
+    if (!ReceiveAll(
+        clientSocket,
+        reinterpret_cast<char*>(&networkSize),
+        sizeof(networkSize)))
+    {
+        cout << "Failed to receive model object data size!\n";
+        return false;
+    }
+
+    uint32_t payloadSize = ntohl(networkSize);
+
+    // Validate payload size
+    if (payloadSize == 0 || payloadSize > MAX_MESSAGE_SIZE)
+    {
+        cout << "Invalid model object data size!\n";
+        return false;
+    }
+
+    cout << "Expected model object data size: "
+        << payloadSize << " bytes\n";
+
+    // Receive serialized scene data
+    std::vector<char> serializedData(payloadSize);
+
+    //if (!ReceiveAll(
+    //    clientSocket,
+    //    serializedData.data(),
+    //    static_cast<int>(payloadSize)))
+    //{
+    //    cout << "Failed to receive serialized scene data!\n";
+    //    return false;
+    //}
+
+    if (!ReceiveAll(
+        clientSocket,
+        serializedData.data(),
+        static_cast<int>(payloadSize),
+        [&](int received, int total)
+        {
+            if (onProgress) {
+                onProgress(static_cast<uint32_t>(received),
+                    static_cast<uint32_t>(total)
+                );
+            }
+            float progress = (static_cast<float>(received) / total) * 100.0f;
+
+            cout << "\rReceiving model object data: "
+                << static_cast<int>(progress) << "%"
+                << " (" << received << " / " << total << " bytes)"
+                << std::flush;
+        }))
+    {
+        cout << "Failed to receive serialized model object data!\n";
+        return false;
+    }
+
+    cout << "Serialized model object data received!\n";
+
+    // Convert received bytes back into scene data
+    if (!NetworkSceneSerializer::DeserializeModels(
+        serializedData,
+        models))
+    {
+        cout << "Failed to deserialize scene data!\n";
+        return false;
+    }
+
+    cout << "Scene data deserialized successfully!\n";
+    cout << "Number of scenes received: " << models.size() << "\n";
 
     return true;
 }
