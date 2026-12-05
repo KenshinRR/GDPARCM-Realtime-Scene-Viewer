@@ -85,8 +85,6 @@ void CenterProgressBar::drawSingleBar() {
 	// sets it to full bar
 	if (completed) {
 		progress = 1.0f;
-		_mode = ProgressMode::NONE;
-
 	}
 
 	ImGui::Text("Loading Scene %d: %d%%", _selectedScene + 1, (static_cast<int>(progress * 100.0f)));

@@ -36,10 +36,10 @@ private:
     void unloadScene(int sceneIndex, Scene& scene);
     void loadScene(int sceneIndex, Scene& scene);
 
-    void unrenderScene(int sceneIndex, Scene& scene);
+    void unrenderScene();
     void renderScene(int sceneIndex, Scene& scene);
 
-    void showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
+    void checkPendingScene();
     //void showLargeProgressBarForAll(Scene[] scene, ImVec2 thumbnailSize);
 private:
     std::vector<Scene> _scenes;
