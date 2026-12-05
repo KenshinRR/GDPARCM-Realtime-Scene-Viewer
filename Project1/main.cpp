@@ -817,7 +817,9 @@ int main()
         pointLight.setBrightness(brightness);
         int test = SceneManager::getInstance().getScene();
 
-        if (SceneManager::getInstance().getScene() >= 0 && SceneManager::getInstance().getScene() < scenes.size())
+        if (SceneManager::getInstance().getScene() >= 0 
+            && SceneManager::getInstance().getScene() < scenes.size() 
+            && SceneManager::getInstance().getSceneLoadState(SceneManager::getInstance().getScene()))
         {
             if (!scenes[SceneManager::getInstance().getScene()].empty())
             {

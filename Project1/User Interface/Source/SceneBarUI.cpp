@@ -88,13 +88,15 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 	// click image/thumbnail to render scene
 	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
 		ImVec2(0, 1), ImVec2(1, 0))) {
+		_pendingScene = sceneIndex;
 		if (!scene.sceneLoaded) {
 			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
-			_pendingScene = sceneIndex;
-			_centerProgressBar->singleScene(sceneIndex);
 			
+			_centerProgressBar->singleScene(sceneIndex);
+			SceneManager::getInstance().setScene(sceneIndex);
 			return;
 		}
+		
 
 		if (!scene.sceneRendered) {
 			// unrender current rendered scene if there are any
@@ -201,6 +203,7 @@ void SceneBarUI::unloadScene(int sceneIndex, Scene& scene) {
 	sceneProgress.totalBytes.store(0);
 	sceneProgress.failed.store(false);
 	sceneProgress.completed.store(false);
+	SceneManager::getInstance().setSceneLoadState(false, sceneIndex);
 }
 
 void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
@@ -212,7 +215,7 @@ void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
 	scene.sceneLoaded = true;
 	scene.sceneRendered = false;
 	scene.progress = 1;
-
+	SceneManager::getInstance().setSceneLoadState(true, sceneIndex);
 	sceneProgress.completed.store(true);
 }
 
@@ -250,6 +253,8 @@ void SceneBarUI::checkPendingScene() {
 
 	scene.sceneLoaded = true;
 	scene.progress = 1.0f;
+	
+	SceneManager::getInstance().setSceneLoadState(true, _pendingScene);
 
 	_centerProgressBar->hide();
 
