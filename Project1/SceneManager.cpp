@@ -33,3 +33,26 @@ bool SceneManager::getSceneLoadState(int sceneNumber)
 {
 	return sceneLoadState[sceneNumber];
 }
+
+bool SceneManager::checkAllScenes()
+{
+	bool result = true;
+	for(bool state : sceneLoadState) {
+		if (!state)
+			result = false;
+	}
+
+	return result;
+}
+
+void SceneManager::setLoadAll(bool cond)
+{
+	this->loadAll = cond;
+}
+
+bool SceneManager::getLoadAll()
+{
+	return this->loadAll;
+}
+
+

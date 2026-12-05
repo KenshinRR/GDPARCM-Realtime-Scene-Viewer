@@ -779,20 +779,40 @@ int main()
             && SceneManager::getInstance().getScene() < scenes.size() 
             && SceneManager::getInstance().getSceneLoadState(SceneManager::getInstance().getScene()))
         {
-            if (!scenes[SceneManager::getInstance().getScene()].empty())
-            {
-                for (Model3D* model : scenes[SceneManager::getInstance().getScene()])
+            if (SceneManager::getInstance().checkAllScenes() && SceneManager::getInstance().getLoadAll()) {
+                // Render ALL scenes
+                for (const auto& scene : scenes)
                 {
-                    model->getShader()->use();
+                    for (Model3D* model : scene)
+                    {
+                        model->getShader()->use();
 
-                    Unerca.perfromSpecifics(model->getShader());
+                        Unerca.perfromSpecifics(model->getShader());
 
-                    dirLight.attachSpecifics(model->getShader());
-                    pointLight.attachSpecifics(model->getShader());
+                        dirLight.attachSpecifics(model->getShader());
+                        pointLight.attachSpecifics(model->getShader());
 
-                    model->draw();
+                        model->draw();
+                    }
                 }
             }
+            else {
+                if (!scenes[SceneManager::getInstance().getScene()].empty())
+                {
+                    for (Model3D* model : scenes[SceneManager::getInstance().getScene()])
+                    {
+                        model->getShader()->use();
+
+                        Unerca.perfromSpecifics(model->getShader());
+
+                        dirLight.attachSpecifics(model->getShader());
+                        pointLight.attachSpecifics(model->getShader());
+
+                        model->draw();
+                    }
+                }
+            }
+            
         }
 
 
