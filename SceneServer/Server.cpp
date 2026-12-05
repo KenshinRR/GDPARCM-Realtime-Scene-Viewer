@@ -481,7 +481,7 @@ void Server::SendObjectData()
         return;
     }
     // Prepare SCENE_INFO response
-    MessageType responseType = MessageType::SCENE_INFO;
+    MessageType responseType = MessageType::MODEL_OBJECT_DATA;
 
     uint32_t networkResponseType = htonl(
         static_cast<uint32_t>(responseType)
