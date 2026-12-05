@@ -8,7 +8,7 @@ enum class ProgressMode {
 	ALL_SCENES
 };
 
-class CenterProgressBar : public UI{
+class CenterProgressBar : public UI {
 public:
 	CenterProgressBar(const NetworkProgress& progress);
 	~CenterProgressBar();
@@ -28,4 +28,3 @@ private:
 	int _selectedScene = -1;
 	bool _isActive = false;
 };
-
