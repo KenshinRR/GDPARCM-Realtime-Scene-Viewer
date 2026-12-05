@@ -46,7 +46,7 @@ void SceneBarUI::draw() {
 
 		ImVec2 pos = ImGui::GetCursorPos();
 
-		// thumbnail button
+		// scene preview button
 		sceneRenderButton(i, s, thumbnailSize);
 
 		// puts border/highlights on the scene that was selected
@@ -76,15 +76,16 @@ void SceneBarUI::draw() {
 
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	// click image/thumbnail to render scene
-	if (scene.thumbnailTexture != 0) {
-		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
-			ImVec2(0, 1), ImVec2(1, 0)) && scene.sceneLoaded) {
-			unrenderScene(sceneIndex, scene);
-			renderScene(sceneIndex, scene);
+	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
+		ImVec2(0, 1), ImVec2(1, 0))) {
+		if (!scene.sceneLoaded) {
+			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
+			_pendingScene = sceneIndex;
+			return;
 		}
-	} // put buttons instead if images failed to load
-	else {
-		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)) && scene.sceneLoaded) {
+
+		if (!scene.sceneRendered) {
+			// unrender current rendered scene if there are any
 			unrenderScene(sceneIndex, scene);
 			renderScene(sceneIndex, scene);
 		}
@@ -204,6 +205,11 @@ void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
 	std::cout << "Render Scene " + sceneIndex + 1 << std::endl;
 	_activeScene = sceneIndex;
 	scene.sceneRendered = true;
+}
+
+void SceneBarUI::showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+
+
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {

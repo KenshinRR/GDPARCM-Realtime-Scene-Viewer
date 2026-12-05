@@ -34,9 +34,13 @@ private:
 
     void unrenderScene(int sceneIndex, Scene& scene);
     void renderScene(int sceneIndex, Scene& scene);
+
+    void showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
+    //void showLargeProgressBarForAll(Scene[] scene, ImVec2 thumbnailSize);
 private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
+    int _pendingScene = -1;
 
     NetworkProgress& _networkProgress;
 
