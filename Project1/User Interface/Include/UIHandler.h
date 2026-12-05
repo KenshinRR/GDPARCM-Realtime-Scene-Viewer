@@ -16,7 +16,10 @@ private:
 public:
 	void Draw();
 	void ShutDown();
+	void setFPS(int fps);
 private:
 	std::vector<UI*> _uiList;
+
+	int _fps = 0;
 };
 

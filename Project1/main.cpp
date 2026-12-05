@@ -788,9 +788,29 @@ int main()
 
 
 ////////////////////////////////////
+    double previousTime = glfwGetTime();
+    int frameCount = 0;
+    int FPS = 0;
 
     while (!glfwWindowShouldClose(window))
     {
+        frameCount++;
+
+        double currentTime = glfwGetTime();
+
+        if (currentTime - previousTime >= 1.0)
+        {
+            FPS = frameCount;
+
+            std::cout << "FPS: " << FPS << std::endl;
+
+            ui->setFPS(FPS);
+
+            frameCount = 0;
+            previousTime = currentTime;
+        }
+
+
         //set time so that movement is uniform for all devices if needed
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
@@ -858,15 +878,6 @@ int main()
             }
             
         }
-
-
-       
-
-
-
-      
-
-        
 
     
         ui->Draw();
