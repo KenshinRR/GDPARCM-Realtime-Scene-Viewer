@@ -260,10 +260,10 @@ void ModelLoader::LoadModels()
     {
         std::vector<GLfloat> fullVertexData = getFullVertexData(path);
 
-        models.push_back(NetworkModelObjectData(
-            path,
+        models.push_back(new Model3D(
+            { 0, 0, 0 },
             fullVertexData,
-            "null"
+            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
         ));
     }
 }

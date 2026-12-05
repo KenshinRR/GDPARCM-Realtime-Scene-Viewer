@@ -50,10 +50,10 @@ void SceneInitializer::InitializeScene_1()
 
     for (int i = 0; i < 3; i++)
     {
-        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        std::vector<Model3D*> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i].modelName;
-        networkModel.texturePath = _models[i].texturePath;
+        networkModel.modelPath = _models[i]->getModelPath();
+        networkModel.texturePath = _models[i]->getTexturePath();
         networkModels.push_back(networkModel);
     }
 
@@ -101,10 +101,10 @@ void SceneInitializer::InitializeScene_2()
 
     for (int i = 0; i < 5; i++)
     {
-        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        std::vector<Model3D*> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i].modelName;
-        networkModel.texturePath = _models[i].texturePath;
+        networkModel.modelPath = _models[i]->getModelPath();
+        networkModel.texturePath = _models[i]->getTexturePath();
         networkModels.push_back(networkModel);
     }
 
@@ -159,10 +159,10 @@ void SceneInitializer::InitializeScene_3()
     {
         int indexReseter = 0;
         if (i > 10) indexReseter = 11;
-        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        std::vector<Model3D*> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i - indexReseter].modelName;
-        networkModel.texturePath = _models[i - indexReseter].texturePath;
+        networkModel.modelPath = _models[i - indexReseter]->getModelPath();
+        networkModel.texturePath = _models[i - indexReseter]->getTexturePath();
         networkModels.push_back(networkModel);
     }
 
@@ -236,10 +236,10 @@ void SceneInitializer::InitializeScene_4()
     {
         int indexReseter = 0;
         if (i > 10) indexReseter = 11;
-        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        std::vector<Model3D*> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i - indexReseter].modelName;
-        networkModel.texturePath = _models[i - indexReseter].texturePath;
+        networkModel.modelPath = _models[i - indexReseter]->getModelPath();
+        networkModel.texturePath = _models[i - indexReseter]->getTexturePath();
         networkModels.push_back(networkModel);
     }
 
@@ -332,10 +332,10 @@ void SceneInitializer::InitializeScene_5()
 
     for (int i = 0; i < 7; i++)
     {
-        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        std::vector<Model3D*> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i].modelName;
-        networkModel.texturePath = _models[i].texturePath;
+        networkModel.modelPath = _models[i]->getModelPath();
+        networkModel.texturePath = _models[i]->getTexturePath();
         networkModels.push_back(networkModel);
     }
 

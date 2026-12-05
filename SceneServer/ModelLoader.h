@@ -7,8 +7,6 @@
 #include <thread>
 #include <vector>
 
-#include "../Common/NetworkSceneData.h"
-
 class ModelLoader
 {
 public:
@@ -25,10 +23,10 @@ private:
     std::vector<GLfloat> getFullVertexData(std::string fileName);
 
 public:
-    std::vector<NetworkModelObjectData> models;
+    std::vector<Model3D*> models;
 
 public:
     void LoadModels();
-    std::vector<NetworkModelObjectData> getModels() { return models; };
+    std::vector<Model3D*> getModels() { return models; }
 };
 

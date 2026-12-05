@@ -16,14 +16,9 @@ public:
     void CloseClientConnection();
 
 private:
-    void SendSceneData();
-    void SendObjectData();
-
-private:
     SOCKET serverSocket = INVALID_SOCKET;
     SOCKET clientSocket = INVALID_SOCKET;
     std::vector<NetworkSceneData> scenes;
-    std::vector<NetworkModelObjectData> models;
     bool winsockInitialized = false;
     SceneInitializer sceneInitializer;
 };
