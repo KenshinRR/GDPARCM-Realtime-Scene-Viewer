@@ -20,8 +20,8 @@ struct Scene {
 
 class SceneBarUI : public UI {
 public:
-	SceneBarUI(NetworkProgress& progress);
-	~SceneBarUI();
+    SceneBarUI(NetworkProgress& progress);
+    ~SceneBarUI();
 public:
     void draw() override;
 
@@ -51,9 +51,10 @@ private:
     
     bool _pendingAll = false;
 
+    bool _pendingAll = false;
+
     NetworkProgress& _networkProgress;
     CenterProgressBar* _centerProgressBar;
 
     static unsigned int LoadTexture(const std::string& path);
 };
-
