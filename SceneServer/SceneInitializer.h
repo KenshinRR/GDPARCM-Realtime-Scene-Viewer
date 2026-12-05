@@ -23,13 +23,7 @@ private:
     // 5 worker threads + main thread
     std::barrier<> loadBarrier{ 6 };
 
-    GLuint createTexture(const char* fileName);
-    GLuint createTextureJPG(const char* fileName);
-    GLuint createNormTexture(const char* fileName);
-
     std::vector<GLfloat> getFullVertexData(std::string fileName);
-    std::vector<GLuint> createVAOandVBO(
-        std::vector<GLfloat> fullVertexData);
 
     void InitializeContext();
 

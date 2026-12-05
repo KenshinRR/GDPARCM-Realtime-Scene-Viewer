@@ -157,6 +157,7 @@
     <ClCompile Include="external\glad\src\glad.c" />
     <ClCompile Include="Light.cpp" />
     <ClCompile Include="Model3D.cpp" />
+    <ClCompile Include="ModelLoader.cpp" />
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="SceneInitializer.cpp" />
     <ClCompile Include="SceneServer.cpp" />
@@ -168,6 +169,7 @@
     <ClInclude Include="DirectionLight.h" />
     <ClInclude Include="Light.h" />
     <ClInclude Include="Model3D.h" />
+    <ClInclude Include="ModelLoader.h" />
     <ClInclude Include="PointLight.h" />
     <ClInclude Include="SceneData.hpp" />
     <ClInclude Include="SceneInitializer.h" />
