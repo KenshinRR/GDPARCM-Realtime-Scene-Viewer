@@ -85,177 +85,9 @@ bool rightMouseButton = false;
 
 //      CAMERA
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
+std::vector<std::vector<Model3D*>> scenes(5);
 
-void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
-    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
-        rightMouseButton = true;
-        firstMouse = true;
-        //set cursor to NONEXISTANT and make mouse events be called
-        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    }
-    else if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
-        rightMouseButton = false;
-        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-    }
-}
-
-void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
-{
-
-    if (!rightMouseButton) {
-        return;
-    }
-
-    float xpos = (float)xposIn;
-    float ypos = (float)yposIn;
-
-    if (firstMouse)
-    {
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
-    }
-
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos;
-
-    lastX = xpos;
-    lastY = ypos;
-
-    float sensitivity = 0.1f;
-
-    xoffset *= sensitivity;
-    yoffset *= sensitivity;
-
-    yaw += xoffset;
-    pitch += yoffset;
-
-    pitch = glm::clamp(pitch, -89.0f, 89.0f);
-
-    glm::vec3 direction;
-
-    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    direction.y = sin(glm::radians(pitch));
-    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-
-    Front = glm::normalize(direction);
-    Right = glm::normalize(glm::cross(Front, WorldUp));
-}
-
-void Key_Callback(GLFWwindow* window,
-    int key,
-    int scancode,
-    int action,
-    int mods) {
-
-    
-
-    if (glfwGetKey(window, GLFW_KEY_F)) {
-        brightness += 0.5f;
-        if (brightness > 1.5f) brightness = 0.5f;
-    }
-
-
-
-
-
-
-    if (glfwGetKey(window, GLFW_KEY_I)) brightness += 1.0f;
-    if (glfwGetKey(window, GLFW_KEY_K)) brightness -= 1.0f;
-    
-};
-
-void processInput(GLFWwindow* window)
-{
-    float cameraSpeed = 5.0f * deltaTime;
-
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        cameraPos += Front * cameraSpeed;
-
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        cameraPos -= Front * cameraSpeed;
-
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        cameraPos -= Right * cameraSpeed;
-
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        cameraPos += Right * cameraSpeed;
-}
-
-GLuint createTexture(const char* fileName) {
-    int img_width, img_height, colorChannels;
-
-    unsigned char* tex_bytes = stbi_load(
-        fileName,
-        &img_width,
-        &img_height,
-        &colorChannels,
-        0
-    );
-
-    GLuint texture;
-
-    glGenTextures(1, &texture);
-
-    glActiveTexture(GL_TEXTURE0);
-
-    glBindTexture(GL_TEXTURE_2D, texture);
-
-    glTexImage2D(GL_TEXTURE_2D,
-        0,
-        GL_RGBA,
-        img_width,
-        img_height,
-        0,
-        GL_RGBA,
-        GL_UNSIGNED_BYTE,
-        tex_bytes);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(tex_bytes);
-
-    return texture;
-}
-GLuint createTextureJPG(const char* fileName) {
-    int img_width, img_height, colorChannels;
-
-    unsigned char* tex_bytes = stbi_load(
-        fileName,
-        &img_width,
-        &img_height,
-        &colorChannels,
-        0
-    );
-
-    GLuint texture;
-
-    glGenTextures(1, &texture);
-
-    glActiveTexture(GL_TEXTURE0);
-
-    glBindTexture(GL_TEXTURE_2D, texture);
-
-    glTexImage2D(GL_TEXTURE_2D,
-        0,
-        GL_RGB,
-        img_width,
-        img_height,
-        0,
-        GL_RGB,
-        GL_UNSIGNED_BYTE,
-        tex_bytes);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(tex_bytes);
-
-    return texture;
-}
-
-void useTexture(GLuint shaderProg, GLuint texture) {
-    glActiveTexture(GL_TEXTURE0);
-    GLuint mainObjtex0Address = glGetUniformLocation(shaderProg, "tex0");
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(mainObjtex0Address, 0);
-}
-
+int sceneToShow = 0;
 
 
 std::vector<GLfloat> getFullVertexData(std::string fileName) {
@@ -486,6 +318,146 @@ std::vector<GLuint> createVAOandVBO(std::vector<GLfloat> fullVertexData) {
     return { VAO, VBO };
 }
 
+void addModelToScene(
+    std::string path,
+    int sceneToPutModelInto,
+    glm::vec3 position
+)
+{
+    if (sceneToPutModelInto < 0 || sceneToPutModelInto >= scenes.size())
+        return;
+
+    std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+
+    Model3D* model = new Model3D(
+        position,
+        fullVertexData,
+        "Shaders/ship.vert",
+        "Shaders/ship.frag",
+        0.0f
+    );
+
+    model->initVAO();
+
+    scenes[sceneToPutModelInto].push_back(model);
+}
+
+void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
+    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
+        rightMouseButton = true;
+        firstMouse = true;
+        //set cursor to NONEXISTANT and make mouse events be called
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+    else if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE) {
+        rightMouseButton = false;
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+}
+
+void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
+{
+
+    if (!rightMouseButton) {
+        return;
+    }
+
+    float xpos = (float)xposIn;
+    float ypos = (float)yposIn;
+
+    if (firstMouse)
+    {
+        lastX = xpos;
+        lastY = ypos;
+        firstMouse = false;
+    }
+
+    float xoffset = xpos - lastX;
+    float yoffset = lastY - ypos;
+
+    lastX = xpos;
+    lastY = ypos;
+
+    float sensitivity = 0.1f;
+
+    xoffset *= sensitivity;
+    yoffset *= sensitivity;
+
+    yaw += xoffset;
+    pitch += yoffset;
+
+    pitch = glm::clamp(pitch, -89.0f, 89.0f);
+
+    glm::vec3 direction;
+
+    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+    direction.y = sin(glm::radians(pitch));
+    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+
+    Front = glm::normalize(direction);
+    Right = glm::normalize(glm::cross(Front, WorldUp));
+}
+
+void Key_Callback(GLFWwindow* window,
+    int key,
+    int scancode,
+    int action,
+    int mods) {
+
+
+
+    if (glfwGetKey(window, GLFW_KEY_F)) {
+        brightness += 0.5f;
+        if (brightness > 1.5f) brightness = 0.5f;
+    }
+
+
+
+
+
+
+    if (glfwGetKey(window, GLFW_KEY_I)) brightness += 1.0f;
+    if (glfwGetKey(window, GLFW_KEY_K)) brightness -= 1.0f;
+
+};
+
+void processInput(GLFWwindow* window)
+{
+    float cameraSpeed = 5.0f * deltaTime;
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        cameraPos += Front * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        cameraPos -= Front * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        cameraPos -= Right * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        cameraPos += Right * cameraSpeed;
+
+    if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
+        sceneToShow = 0;
+
+    if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS)
+        sceneToShow = 1;
+
+    if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS)
+        sceneToShow = 2;
+
+    if (glfwGetKey(window, GLFW_KEY_4) == GLFW_PRESS)
+        sceneToShow = 3;
+
+
+
+    if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
+        sceneToShow = 4;
+    if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)
+        addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
+    //std::cout << "Current scene: " << sceneToShow << std::endl;
+}
+
 
 int main()
 {
@@ -509,7 +481,7 @@ int main()
 
     //      LOADING THE OBJECTS
     //textures
-    std::vector<GLuint> vecTextures;
+    /*std::vector<GLuint> vecTextures;
     std::vector<const char*> texturePaths;
     texturePaths.push_back("3D/CamoStellarJet.png");
     texturePaths.push_back("3D/MicroRecon.png");
@@ -521,53 +493,12 @@ int main()
 
     for (const char* texturePath : texturePaths) {
         vecTextures.push_back(createTexture(texturePath));
-    }
+    }*/
 
-    GLuint mainObjTex = createTextureJPG("3D/main_hull_Base_Color.png");
    
 
-
-    //getting the paths of obj files
-    std::vector<std::string> vecPaths;
-    vecPaths.push_back("3D/CamoStellarJet.obj");
-    vecPaths.push_back("3D/MicroRecon.obj");
-    vecPaths.push_back("3D/DualStriker.obj");
-    vecPaths.push_back("3D/GalactixRacer.obj");
-    vecPaths.push_back("3D/InfraredFurtive.obj");
-    vecPaths.push_back("3D/RedFighter.obj");
-    vecPaths.push_back("3D/Transtellar.obj");
-    int posIndex = 0;
-
-    for (std::string path : vecPaths)
-    {
-        std::vector<GLfloat> fullVertexData = getFullVertexData(path);
-
-        vecModels.push_back(new Model3D(
-            //{posIndex, 0, 0},
-            { posIndex,0,-10 },
-            fullVertexData,
-            "Shaders/ship.vert", "Shaders/ship.frag", 0.0f
-        ));
-
-        posIndex -= 1.f;
-    }
-
-    //setting the positions of the models
-    vecModels[0]->setPosition({ 0,0,-5 });
-    vecModels[1]->setPosition({ -5,-5,-10 });
-    vecModels[2]->setPosition({ -8,-5,-10 });
-    vecModels[3]->setPosition({ 5,-10,-15 });
-    vecModels[4]->setPosition({ -3,-15,-20 });
-    vecModels[5]->setPosition({ 8,0,-20 });
-
-
-    //      OBJ CREATION
-    //      OBJECTS VAO
-    for (Model3D* model : vecModels)
-    {
-        model->initVAO();
-    }
-    ;
+    addModelToScene("3D/CamoStellarJet.obj", 0, { 0, 0, -10 });
+    addModelToScene("3D/MicroRecon.obj", 1, { 0, 0, -10 });
 
 
 
@@ -842,26 +773,22 @@ int main()
         pointLight.setPosition(cameraPos + Front);
         pointLight.setBrightness(brightness);
 
-        int textureIndex = 0;
-        //      DRAWING THE OBJECTS
-        for (Model3D* model : vecModels)
+        if (sceneToShow >= 0 && sceneToShow < scenes.size())
         {
-            model->getShader()->use();
-            //camera
+            if (!scenes[sceneToShow].empty())
+            {
+                for (Model3D* model : scenes[sceneToShow])
+                {
+                    model->getShader()->use();
 
-            Unerca.perfromSpecifics(model->getShader());
+                    Unerca.perfromSpecifics(model->getShader());
 
+                    dirLight.attachSpecifics(model->getShader());
+                    pointLight.attachSpecifics(model->getShader());
 
-
-            //light
-            dirLight.attachSpecifics(model->getShader());
-            pointLight.attachSpecifics(model->getShader());
-
-            //texture
-            useTexture(model->getShaderID(), vecTextures[textureIndex]);
-            model->draw();
-
-            textureIndex++;
+                    model->draw();
+                }
+            }
         }
 
 
@@ -891,9 +818,15 @@ int main()
     client.Shutdown();
 
     ui->ShutDown();
-    for (Model3D* model : vecModels)
+    for (std::vector<Model3D*>& scene : scenes)
     {
-        model->deleteVAO();
+        for (Model3D* model : scene)
+        {
+            model->deleteVAO();
+            delete model;
+        }
+
+        scene.clear();
     }
 
     glfwTerminate();
