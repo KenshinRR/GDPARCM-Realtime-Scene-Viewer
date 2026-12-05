@@ -4,8 +4,11 @@
 #include <string>
 #include <vector>
 
+#include <glad/glad.h>
+
 struct NetworkModelData
 {
+
     std::string modelPath;
     std::string texturePath;
 
@@ -28,4 +31,10 @@ struct NetworkSceneData
     float brightness = 0.0f;
 
     std::vector<NetworkModelData> models;
+};
+
+struct NetworkModelObjectData
+{
+    std::string modelName;
+    std::vector<GLfloat> fullVertexData;
 };

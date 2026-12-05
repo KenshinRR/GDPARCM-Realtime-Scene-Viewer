@@ -4,6 +4,7 @@
 #include <cstring>
 #include <limits>
 
+#include <glad/glad.h>
 // Maximum values accepted by the serializer.
 namespace
 {
@@ -31,6 +32,17 @@ namespace
     {
         WriteUInt32(data, static_cast<std::uint32_t>(value.size()));
         data.insert(data.end(), value.begin(), value.end());
+    }
+
+    void WriteGLfloat(std::vector<char>& data, GLfloat value)
+    {
+        static_assert(sizeof(GLfloat) == sizeof(std::uint32_t),
+            "Unexpected GLfloat size");
+
+        std::uint32_t bits;
+        std::memcpy(&bits, &value, sizeof(GLfloat));
+
+        WriteUInt32(data, bits);
     }
 
     bool ReadUInt32(
@@ -89,6 +101,23 @@ namespace
 
         return true;
     }
+    bool ReadGLfloat(
+        const std::vector<char>& data,
+        std::size_t& offset,
+        GLfloat& value)
+    {
+        std::uint32_t bits;
+
+        if (!ReadUInt32(data, offset, bits))
+            return false;
+
+        static_assert(sizeof(GLfloat) == sizeof(std::uint32_t));
+
+        std::memcpy(&value, &bits, sizeof(GLfloat));
+
+        return true;
+    }
+
 }
 
 std::vector<char> NetworkSceneSerializer::Serialize(
@@ -209,5 +238,101 @@ bool NetworkSceneSerializer::Deserialize(
         return false;
 
     scenes = std::move(receivedScenes);
+    return true;
+}
+
+std::vector<char> NetworkSceneSerializer::SerializeModels(const std::vector<NetworkModelObjectData>& models)
+{
+    std::vector<char> data;
+
+    // Number of models
+    WriteUInt32(data, static_cast<std::uint32_t>(models.size()));
+
+    for (const auto& model : models)
+    {
+        WriteString(data, model.modelName);
+
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(model.fullVertexData.size()));
+
+        for (GLfloat value : model.fullVertexData)
+        {
+            WriteGLfloat(data, value);
+        }
+    }
+
+    return data;
+}
+
+bool NetworkSceneSerializer::DeserializeModels(
+    const std::vector<char>& data,
+    std::vector<NetworkModelObjectData>& models)
+{
+    std::size_t offset = 0;
+
+    std::uint32_t modelCount;
+
+    if (!ReadUInt32(data, offset, modelCount))
+        return false;
+
+    if (modelCount > MAX_MODELS_PER_SCENE)
+        return false;
+
+    models.clear();
+    models.reserve(modelCount);
+
+    for (std::uint32_t modelIndex = 0;
+        modelIndex < modelCount;
+        ++modelIndex)
+    {
+        NetworkModelObjectData model;
+
+        if (!ReadString(
+            data,
+            offset,
+            model.modelName))
+        {
+            return false;
+        }
+
+        std::uint32_t vertexCount;
+
+        if (!ReadUInt32(
+            data,
+            offset,
+            vertexCount))
+        {
+            return false;
+        }
+
+        // Sanity limit to prevent malformed packets
+        constexpr std::uint32_t MAX_VERTEX_FLOATS = 10'000'000;
+
+        if (vertexCount > MAX_VERTEX_FLOATS)
+            return false;
+
+        model.fullVertexData.reserve(vertexCount);
+
+        for (std::uint32_t vertexIndex = 0;
+            vertexIndex < vertexCount;
+            ++vertexIndex)
+        {
+            GLfloat value;
+
+            if (!ReadGLfloat(
+                data,
+                offset,
+                value))
+            {
+                return false;
+            }
+
+            model.fullVertexData.push_back(value);
+        }
+
+        models.push_back(std::move(model));
+    }
+
     return true;
 }
