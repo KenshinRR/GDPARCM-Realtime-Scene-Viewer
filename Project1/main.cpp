@@ -38,6 +38,8 @@
 #include <thread>
 #include "SceneManager.h"
 
+#include <mutex>
+
 //general movement
 // 
 float x = 0.f, y = 0.f, z = 0.f;
@@ -565,22 +567,22 @@ int main()
     // 
     // Create network client
 
-    NetworkClient client;
+    //NetworkClient client;
 
-    // Initialize Winsock
-    if (!client.Initialize())
-    {
-        glfwTerminate();
-        return -1;
-    }
+    //// Initialize Winsock
+    //if (!client.Initialize())
+    //{
+    //    glfwTerminate();
+    //    return -1;
+    //}
 
-    // Connect to server
-    if (!client.ConnectToServer("127.0.0.1", 8080))
-    {
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }
+    //// Connect to server
+    //if (!client.ConnectToServer("127.0.0.1", 8080))
+    //{
+    //    client.Shutdown();
+    //    glfwTerminate();
+    //    return -1;
+    //}
 
     ////////////////////////////////////////////////////////////////////////////
     //
@@ -612,152 +614,95 @@ int main()
     //
     ////////////////////////////////////////////////////////////////////////////
 
-    std::thread networkThread([&]() {
-        bool success = true;
+    std::mutex receivedScenesMutex;
+    std::vector<std::thread> networkThreads;
 
-        // Requesting objects
-        //for (size_t i = 0; i < MODEL_OBJECT_COUNT; i++) {
-        //    SceneProgress& sceneProgress = networkProgress.scenes[i];
+    networkSucceeded.store(true);
 
-        //    //std::string modelID = std::to_string(i + 1);
-        //    // Request Scene 1-ALL
-        //    if (!client.SendMessage(
-        //        MessageType::REQUEST_OBJECTS,
-        //        "ALL")) // change this specifically
-        //    {
-        //        //client.Shutdown();
-        //        //glfwTerminate();
-        //        //return -1;
-        //        sceneProgress.failed.store(true);
-        //        success = false;
-        //        break;
-        //    }
+    std::vector<NetworkClient> clients;
 
-        //    std::vector<NetworkModelObjectData> currentModel;
-
-        //    if (!client.ReceiveModelObjectData(
-        //        currentModel,
-        //        [&sceneProgress](uint32_t received, uint32_t total)
-        //        {
-        //            sceneProgress.totalBytes.store(total);
-        //            sceneProgress.bytesReceived.store(received);
-        //        }))
-        //    {
-        //        sceneProgress.failed.store(true);
-        //        success = false;
-        //        break;
-        //    }
-
-        //    sceneProgress.completed.store(true);
-
-        //    receivedModelObjects.insert(
-        //        receivedModelObjects.end(),
-        //        currentModel.begin(),
-        //        currentModel.end()
-        //    );
-        //}
-
-        // Requesting scenes
-        for (size_t i = 0; i < SCENE_COUNT; i++) {
-            SceneProgress& sceneProgress = networkProgress.scenes[i];
-
-            sceneProgress.bytesReceived.store(0);
-            sceneProgress.totalBytes.store(0);
-            sceneProgress.completed.store(false);
-            sceneProgress.failed.store(false);
-
-            std::string sceneID = std::to_string(i + 1);
-
-            // Request Scene 1-ALL
-            if (!client.SendMessage(
-                MessageType::REQUEST_SCENE,
-                sceneID)) // change this specifically
+    for (size_t i = 0; i < SCENE_COUNT; ++i)
+    {
+        networkThreads.emplace_back([&, i]()
             {
-                //client.Shutdown();
-                //glfwTerminate();
-                //return -1;
-                sceneProgress.failed.store(true);
-                success = false;
-                break;
-            }
+                // Create a separate client/socket for this thread
+                NetworkClient client;
 
-            std::vector<NetworkSceneData> currentScene;
-
-            if (!client.ReceiveSceneData(
-                currentScene,
-                [&sceneProgress](uint32_t received, uint32_t total)
+                // Initialize Winsock
+                if (!client.Initialize())
                 {
-                    sceneProgress.totalBytes.store(total);
-                    sceneProgress.bytesReceived.store(received);
-                }))
-            {
-                sceneProgress.failed.store(true);
-                success = false;
-                break;
-            }
+                    glfwTerminate();
+                    return -1;
+                }
 
-            sceneProgress.completed.store(true);
+                // Connect to server
+                if (!client.ConnectToServer("127.0.0.1", 8080))
+                {
+                    client.Shutdown();
+                    glfwTerminate();
+                    return -1;
+                }
 
-            receivedScenes.insert(
-                receivedScenes.end(),
-                currentScene.begin(),
-                currentScene.end()
-            );
-        }
+                SceneProgress& sceneProgress = networkProgress.scenes[i];
 
-        networkSucceeded.store(success);
-        networkFinished.store(true);
+                sceneProgress.bytesReceived.store(0);
+                sceneProgress.totalBytes.store(0);
+                sceneProgress.completed.store(false);
+                sceneProgress.failed.store(false);
 
-        });
+                const std::string sceneID = std::to_string(i + 1);
 
+                if (!client.SendMessage(
+                    MessageType::REQUEST_SCENE,
+                    sceneID))
+                {
+                    sceneProgress.failed.store(true);
+                    networkSucceeded.store(false);
+                    client.Shutdown();
+                    return -1;
+                }
 
+                std::vector<NetworkSceneData> currentScene;
 
+                if (!client.ReceiveSceneData(
+                    currentScene,
+                    [&sceneProgress](uint32_t received, uint32_t total)
+                    {
+                        sceneProgress.bytesReceived.store(received);
+                        sceneProgress.totalBytes.store(received);
+                    }))
+                {
+                    sceneProgress.failed.store(true);
+                    networkSucceeded.store(false);
+                    client.Shutdown();
+                    return -1;
+                }
 
-    //// Request Scene 1-ALL
-    //if (!client.SendMessage(
-    //    MessageType::REQUEST_SCENE,
-    //    "1")) // change this specifically
-    //{
-    //    client.Shutdown();
-    //    glfwTerminate();
-    //    return -1;
-    //}
+                {
+                    std::lock_guard<std::mutex> lock(receivedScenesMutex);
 
-    // Receive server response
-   // Receive scene data from server
-    /*std::vector<NetworkSceneData> receivedScenes;
+                    receivedScenes.insert(
+                        receivedScenes.end(),
+                        currentScene.begin(),
+                        currentScene.end());
+                }
 
-    if (!client.ReceiveSceneData(receivedScenes))
-    {
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }*/
+                sceneProgress.completed.store(true);
 
-    //TESTING
-    // Request Scene 1 again using the same connection
-    /*if (!client.SendMessage(
-        MessageType::REQUEST_SCENE,
-        "1"))
-    {
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
-    }*/
-
-    // Receive the second response
-    /*std::vector<NetworkSceneData> secondReceivedScenes;
-
-    if (!client.ReceiveSceneData(secondReceivedScenes))
-    {
-        client.Shutdown();
-        glfwTerminate();
-        return -1;
+                client.Shutdown();
+            });
     }
 
-    std::cout << "Second request received "
-        << secondReceivedScenes.size()
-        << " scene(s).\n";*/
+    for (auto& thread : networkThreads)
+    {
+        if (thread.joinable())
+        {
+            thread.join();
+        }
+    }
+
+    networkFinished.store(true);
+
 
 	// Print received scene data
 
@@ -859,16 +804,6 @@ int main()
             
         }
 
-
-       
-
-
-
-      
-
-        
-
-    
         ui->Draw();
 
         /* Swap front and back buffers */
@@ -878,12 +813,11 @@ int main()
         glfwPollEvents();
     }
 
-    if (networkThread.joinable()) {
-        networkThread.join();
-    }
-
     // Close network connection
-    client.Shutdown();
+    for (NetworkClient client : clients)
+    {
+        client.Shutdown();
+    }
 
     ui->ShutDown();
     for (std::vector<Model3D*>& scene : scenes)
