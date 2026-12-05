@@ -171,6 +171,7 @@
     <ClCompile Include="PerspectiveCamera.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PointLight.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="User Interface\Source\SceneBarUI.cpp" />
     <ClCompile Include="User Interface\Source\CenterProgressBar.cpp" />
@@ -196,6 +197,7 @@
     <ClInclude Include="PerspectiveCamera.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PointLight.h" />
+    <ClInclude Include="SceneManager.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="tiny_obj_loader.h" />
     <ClInclude Include="stb_image.h" />

@@ -5,6 +5,7 @@
 #include "../../stb_image.h"
 
 #include "../Include/CenterProgressBar.h"
+#include "../../SceneManager.h"
 
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 	// images to be changed to screenshot/preview of the scene
@@ -88,6 +89,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 		if (!scene.sceneLoaded) {
 			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
 			_centerProgressBar->singleScene(sceneIndex);
+			
 			return;
 		}
 
@@ -95,6 +97,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			// unrender current rendered scene if there are any
 			unrenderScene(sceneIndex, scene);
 			renderScene(sceneIndex, scene);
+			SceneManager::getInstance().setScene(sceneIndex);
 		}
 	}
 }
