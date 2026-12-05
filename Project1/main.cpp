@@ -502,7 +502,9 @@ int main()
 
     addModelToScene("3D/CamoStellarJet.obj", 0, { 0, 0, -10 });
     addModelToScene("3D/MicroRecon.obj", 1, { 0, 0, -10 });
-
+    addModelToScene("3D/RedFighter.obj", 2, { 0, 0, -5 });
+    addModelToScene("3D/Transtellar.obj", 3, { 0, 0, -2 });
+    addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
 
 
     stbi_set_flip_vertically_on_load(true);
