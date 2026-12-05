@@ -2,6 +2,7 @@
 #include "UI.h"
 #include <string>
 #include <vector>
+#include <functional>
 #include "../../../Common/NetworkProgress.h"
 
 #define VIEW_ALL 5
@@ -26,10 +27,12 @@ public:
     void draw() override;
 
     void assignCenterProgressBar(CenterProgressBar* bar);
+
+    void setOnUnloadScene(std::function<void(int)> unload);
 private:
     void sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
     void sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
-    void SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
+    void sceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
 
     void sceneLoadedIndicator(int sceneIndex, Scene& scene);
 
@@ -53,6 +56,8 @@ private:
 
     NetworkProgress& _networkProgress;
     CenterProgressBar* _centerProgressBar;
+
+    std::function<void(int)> _onUnloadScene;
 
     static unsigned int LoadTexture(const std::string& path);
 };

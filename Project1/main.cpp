@@ -461,6 +461,31 @@ void processInput(GLFWwindow* window)
     //std::cout << "Current scene: " << sceneToShow << std::endl;
 }
 
+void unloadSceneData(int sceneIndex, 
+    std::vector<NetworkSceneData>& receivedScenes,
+    std::mutex& receivedScenesMutex) {
+
+    if (sceneIndex < 0 || sceneIndex >= SCENE_COUNT) return;
+
+    // free up the models
+    for (Model3D* model : scenes[sceneIndex]) {
+        model->deleteVAO();
+        delete model;
+    }
+
+    scenes[sceneIndex].clear();
+
+    std::lock_guard<std::mutex> lock(receivedScenesMutex);
+        
+    std::erase_if(receivedScenes, 
+        [sceneIndex](const NetworkSceneData scene) {
+            // if scene is found, return true to delete
+            return scene.sceneID == sceneIndex + 1;
+        }
+    );
+    
+}
+
 
 int main()
 {
@@ -594,19 +619,20 @@ int main()
 
     NetworkProgress networkProgress;
 
+    std::mutex receivedScenesMutex;
+
     // Receive scene data from server
     std::vector<NetworkSceneData> receivedScenes;
     std::vector<NetworkModelObjectData> receivedModelObjects;
 
     UIHandler* ui = new UIHandler(window, networkProgress);
 
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    ui->getSceneBarUI()->setOnUnloadScene([&](int sceneIndex){
+            unloadSceneData(sceneIndex, receivedScenes, receivedScenesMutex);
+        }
+    );
 
-    ui->Draw();
-
-    glfwSwapBuffers(window);
-    glfwPollEvents();
-
+    
     std::atomic<bool> networkFinished{ false };
     std::atomic<bool> networkSucceeded{ false };
     
@@ -616,7 +642,6 @@ int main()
     //
     ////////////////////////////////////////////////////////////////////////////
 
-    std::mutex receivedScenesMutex;
     std::vector<std::thread> networkThreads;
 
     networkSucceeded.store(true);

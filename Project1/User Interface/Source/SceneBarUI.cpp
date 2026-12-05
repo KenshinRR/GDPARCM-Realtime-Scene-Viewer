@@ -59,7 +59,7 @@ void SceneBarUI::draw() {
 		sceneProgressBar(i, s, thumbnailSize);
 
 		// for unload and load scene button
-		SceneLoadToggle(i, s, thumbnailSize);
+		sceneLoadToggle(i, s, thumbnailSize);
 
 		ImGui::EndGroup();
 		ImGui::PopID();
@@ -90,6 +90,10 @@ void SceneBarUI::draw() {
 
 void SceneBarUI::assignCenterProgressBar(CenterProgressBar* bar) {
 	_centerProgressBar = bar;
+}
+
+void SceneBarUI::setOnUnloadScene(std::function<void(int)> unload) {
+	_onUnloadScene = unload;
 }
 
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
@@ -175,11 +179,11 @@ void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnail
 
 }
 
-void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+void SceneBarUI::sceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	if (scene.sceneLoaded) {
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
 
-			unrenderScene();
+			//unrenderScene();
 			unloadScene(sceneIndex, scene);
 
 			// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
@@ -189,9 +193,19 @@ void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailS
 		}
 	}
 	else {
+		bool disable = false;
+		
+		if (scene.progress > 0) {
+			disable = true;
+		}
+
+		ImGui::BeginDisabled(disable);
+
 		if (ImGui::Button("Load Scene", ImVec2(thumbnailSize.x + 8, 0))) {
 			loadScene(sceneIndex, scene);
 		}
+
+		ImGui::EndDisabled();
 	}
 }
 
@@ -224,6 +238,10 @@ void SceneBarUI::unloadScene(int sceneIndex, Scene& scene) {
 	sceneProgress.failed.store(false);
 	sceneProgress.completed.store(false);
 	SceneManager::getInstance().setSceneLoadState(false, sceneIndex);
+
+	if (_onUnloadScene) {
+		_onUnloadScene(sceneIndex);
+	}
 }
 
 void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
@@ -260,8 +278,6 @@ void SceneBarUI::renderAllScenes() {
 	
 
 	std::cout << "Rendering all scenes" << std::endl;
-
-
 }
 
 void SceneBarUI::checkPendingScene() {

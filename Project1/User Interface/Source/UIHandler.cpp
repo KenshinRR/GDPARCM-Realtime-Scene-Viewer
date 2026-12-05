@@ -11,12 +11,17 @@ UIHandler::UIHandler(GLFWwindow* window, NetworkProgress& networkProgress) {
     _uiList.push_back(bar);
 
     SceneBarUI* ui = new SceneBarUI(networkProgress);
+	_sceneBarUI = ui;
     ui->assignCenterProgressBar(bar);
     _uiList.push_back(ui);
 }
 
 UIHandler::~UIHandler() {
+	for (UI* ui : _uiList) {
+		delete ui;
+	}
 
+	_uiList.clear();
 }
 
 void UIHandler::IMGUISetUp(GLFWwindow* window) {
@@ -76,3 +81,4 @@ void UIHandler::ShutDown() {
 void UIHandler::setFPS(int fps) {
 	_fps = fps;
 }
+
