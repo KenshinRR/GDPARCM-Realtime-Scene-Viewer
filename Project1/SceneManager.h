@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 class SceneManager
 {
 public:
@@ -6,6 +7,9 @@ public:
 
     void setScene(int sceneNumber);
     int getScene();
+
+    void setSceneLoadState(bool state,int sceneNumber);
+    bool getSceneLoadState(int sceneNumber);
 private:
     SceneManager();
     ~SceneManager();
@@ -13,7 +17,7 @@ private:
     SceneManager(const SceneManager&) = delete;
     SceneManager& operator=(const SceneManager&) = delete;
 public:
-
+    std::vector<bool> sceneLoadState;
     int sceneToShow = 0;
 };
 
