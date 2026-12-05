@@ -1,7 +1,7 @@
 #include "SceneManager.h"
 
 
-SceneManager::SceneManager()
+SceneManager::SceneManager() : sceneLoadState(5, false)
 {
 }
 
@@ -22,4 +22,14 @@ void SceneManager::setScene(int sceneNumber)
 int SceneManager::getScene()
 {
 	return this->sceneToShow;
+}
+
+void SceneManager::setSceneLoadState(bool state, int sceneNumber)
+{
+	sceneLoadState[sceneNumber] = state;
+}
+
+bool SceneManager::getSceneLoadState(int sceneNumber)
+{
+	return sceneLoadState[sceneNumber];
 }
