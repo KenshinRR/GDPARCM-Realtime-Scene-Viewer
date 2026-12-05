@@ -669,7 +669,7 @@ int main()
                     [&sceneProgress](uint32_t received, uint32_t total)
                     {
                         sceneProgress.bytesReceived.store(received);
-                        sceneProgress.totalBytes.store(received);
+                        sceneProgress.totalBytes.store(total);
                     }))
                 {
                     sceneProgress.failed.store(true);
@@ -691,14 +691,6 @@ int main()
 
                 client.Shutdown();
             });
-    }
-
-    for (auto& thread : networkThreads)
-    {
-        if (thread.joinable())
-        {
-            thread.join();
-        }
     }
 
     networkFinished.store(true);
@@ -747,7 +739,7 @@ int main()
         {
             FPS = frameCount;
 
-            std::cout << "FPS: " << FPS << std::endl;
+            //std::cout << "FPS: " << FPS << std::endl;
 
             ui->setFPS(FPS);
 
@@ -831,6 +823,14 @@ int main()
 
         /* Poll for and process events */
         glfwPollEvents();
+    }
+
+    for (auto& thread : networkThreads)
+    {
+        if (thread.joinable())
+        {
+            thread.join();
+        }
     }
 
     // Close network connection
