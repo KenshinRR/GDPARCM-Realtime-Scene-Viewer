@@ -5,6 +5,7 @@
 #include "../../stb_image.h"
 
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
+	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
 		"Assets/AemeathGame.gif",
 		"Assets/CartethyiaPuppet.gif",
@@ -13,12 +14,13 @@ SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 		"Assets/PhrolovaFacepalm.gif"
 	};
 
-	for (int i = 0; i < 5; i++) {
-		TestScene s;
+	for (int i = 0; i < progress.scenes.size(); i++) {
+		Scene s;
 		s.name = "Scene " + std::to_string(i + 1);
+		s.sceneID = i + 1;
 		s.thumbnailTexture = LoadTexture(paths[i]);
 		s.sceneLoaded = false;
-		s.progress = (i+1) / 5.0f;
+		s.progress = 0.0f;
 		_scenes.push_back(s);
 	}
 }
@@ -38,82 +40,23 @@ void SceneBarUI::draw() {
 	const ImVec2 thumbnailSize(120, 90);
 
 	for (int i = 0; i < (int)_scenes.size(); i++) {
-		TestScene& s = _scenes[i];
+		Scene& s = _scenes[i];
 		ImGui::PushID(i);
 		ImGui::BeginGroup();
 
 		ImVec2 pos = ImGui::GetCursorPos();
 
-		if (s.thumbnailTexture != 0) {
-			if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)s.thumbnailTexture, thumbnailSize,
-				ImVec2(0, 1), ImVec2(1, 0))){ 
-				_activeScene = i;
-				s.sceneLoaded = true;
-			}
-		}
-		else {
-			if (ImGui::Button(s.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
-				_activeScene = i;
-				s.sceneLoaded = true;
-			}
-		}
+		// thumbnail button
+		sceneRenderButton(i, s, thumbnailSize);
 
-		if (i == _activeScene || (_activeScene == VIEW_ALL && s.sceneLoaded)) {
-			ImVec2 min = ImGui::GetItemRectMin();
-			ImVec2 max = ImGui::GetItemRectMax();
+		// puts border/highlights on the scene that was selected
+		sceneLoadedIndicator(i, s);
 
-			ImGui::GetWindowDrawList()->AddRect(
-				ImVec2(min.x, min.y),
-				ImVec2(max.x, max.y),
-				IM_COL32(0, 200, 80, 255),
-				4.0f,
-				3.0f
-			);
-		}
+		// progress bar
+		sceneProgressBar(i, s, thumbnailSize);
 
-		SceneProgress& sceneProgress = _networkProgress.scenes[i];
-
-		uint32_t received = sceneProgress.bytesReceived.load();
-		uint32_t total = sceneProgress.totalBytes.load();
-
-		bool completed = sceneProgress.completed.load();
-		bool failed = sceneProgress.failed.load();
-
-		float progress = 0.0f;
-
-		if (total > 0) {
-			progress = static_cast<float>(received) /
-				static_cast<float>(total);
-		}
-
-		if (completed) {
-			progress = 1.0f;
-		}
-
-		ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
-		ImGui::ProgressBar(progress, ImVec2(thumbnailSize.x + 8, 8), "");
-		ImGui::PopStyleColor();
-
-		if (failed) {
-			ImGui::Text("Loading failed.");
-		}
-		else if (completed) {
-			ImGui::Text("Loading Complete.");
-		}
-		else if (total > 0 ) {
-			ImGui::Text("%u / %u bytes", received, total);
-		}
-
-		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
-			if (i == _activeScene || _activeScene == VIEW_ALL) {
-				std::cout << "Unload";
-				s.sceneLoaded = false;
-
-				if (i == _activeScene) {
-					_activeScene = -1;
-				}
-			}
-		}
+		// for unload and load scene button
+		SceneLoadToggle(i, s, thumbnailSize);
 
 		ImGui::EndGroup();
 		ImGui::PopID();
@@ -123,20 +66,151 @@ void SceneBarUI::draw() {
 	if (ImGui::Button("View All", ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
 		_activeScene = VIEW_ALL;
 		for (auto& scene : _scenes) {
-			scene.sceneLoaded = true;
-
+			scene.sceneRendered = scene.sceneLoaded;
 		}
-		std::cout << "Loaded all scenes\n";
+		std::cout << "Viewing all scenes" << std::endl;
 	}
 
 	ImGui::End();
+}
+
+void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+	// click image/thumbnail to render scene
+	if (scene.thumbnailTexture != 0) {
+		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
+			ImVec2(0, 1), ImVec2(1, 0)) && scene.sceneLoaded) {
+			unrenderScene(sceneIndex, scene);
+			renderScene(sceneIndex, scene);
+		}
+	} // put buttons instead if images failed to load
+	else {
+		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)) && scene.sceneLoaded) {
+			unrenderScene(sceneIndex, scene);
+			renderScene(sceneIndex, scene);
+		}
+	}
+}
+
+void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+
+	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
+
+	// get total and current bytes to update the progress bar
+	uint32_t received = sceneProgress.bytesReceived.load();
+	uint32_t total = sceneProgress.totalBytes.load();
+
+	// check if the loading is completed or failed
+	bool completed = sceneProgress.completed.load();
+	bool failed = sceneProgress.failed.load();
+
+	// updates the progress bar
+	if (total > 0) {
+		scene.progress = static_cast<float>(received) /
+			static_cast<float>(total);
+	}
+
+	// sets it to full bar
+	if (completed) {
+		scene.progress = 1.0f;
+		scene.sceneLoaded = true;
+	}
+
+	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
+	ImGui::ProgressBar(scene.progress, ImVec2(thumbnailSize.x + 8, 8), "");
+	ImGui::PopStyleColor();
+
+	// progress bar text
+	if (failed) {
+		ImGui::Text("Loading failed.");
+		scene.sceneLoaded = false;
+	}
+	else if (completed) {
+		ImGui::Text("Loading Complete.");
+	}
+	else if (total > 0) {
+		ImGui::Text("%u / %u bytes", received, total);
+	}
+
+}
+
+void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+	if (scene.sceneLoaded) {
+		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
+
+			unloadScene(sceneIndex, scene);
+			unrenderScene(sceneIndex, scene);
+
+			// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
+			if (sceneIndex == _activeScene) {
+				_activeScene = VIEW_NONE;
+			}
+		}
+	}
+	else {
+		if (ImGui::Button("Load Scene", ImVec2(thumbnailSize.x + 8, 0))) {
+			loadScene(sceneIndex, scene);
+		}
+	}
+}
+
+void SceneBarUI::sceneLoadedIndicator(int sceneIndex, Scene& scene) {
+	if (scene.sceneRendered) {
+		ImVec2 min = ImGui::GetItemRectMin();
+		ImVec2 max = ImGui::GetItemRectMax();
+
+		ImGui::GetWindowDrawList()->AddRect(
+			ImVec2(min.x, min.y),
+			ImVec2(max.x, max.y),
+			IM_COL32(0, 200, 80, 255),
+			4.0f,
+			3.0f
+		);
+	}
+}
+
+void SceneBarUI::unloadScene(int sceneIndex, Scene& scene) {
+	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
+
+	std::cout << "Unload Scene " + sceneIndex << std::endl;
+	scene.sceneLoaded = false;
+	scene.sceneRendered = false;
+	scene.progress = 0;
+
+	// reset info on that specific scene
+	sceneProgress.bytesReceived.store(0);
+	sceneProgress.totalBytes.store(0);
+	sceneProgress.failed.store(false);
+	sceneProgress.completed.store(false);
+}
+
+void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
+	/*TEMPORARY*/
+	std::cout << "Load Scene " + sceneIndex + 1 << std::endl;;
+
+	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
+
+	scene.sceneLoaded = true;
+	scene.sceneRendered = false;
+	scene.progress = 1;
+
+	sceneProgress.completed.store(true);
+}
+
+void SceneBarUI::unrenderScene(int sceneIndex, Scene& scene) {
+	std::cout << "Unrender Scene " + sceneIndex + 1 << std::endl;
+}
+
+void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
+	std::cout << "Render Scene " + sceneIndex + 1 << std::endl;
+	_activeScene = sceneIndex;
+	scene.sceneRendered = true;
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {
 	int w, h, channels;
 	unsigned char* data = stbi_load(path.c_str(), &w, &h, &channels, 4);
 	if (!data) {
-		std::cout << "Failed to load scene prevew: " << path << "\n";
+		std::cout << "Failed to load scene prevew: " << path << std::endl;;
 		return 0;
 	}
 
