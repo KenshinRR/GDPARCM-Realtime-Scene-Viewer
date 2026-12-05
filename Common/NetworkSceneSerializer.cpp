@@ -149,6 +149,29 @@ std::vector<char> NetworkSceneSerializer::Serialize(
             WriteString(data, model.modelPath);
             WriteString(data, model.texturePath);
 
+            WriteString(data, model.modelPath);
+            WriteString(data, model.texturePath);
+
+            // Serialize vertex data
+            WriteUInt32(
+                data,
+                static_cast<std::uint32_t>(model.fullVertexData.size()));
+
+            for (GLfloat value : model.fullVertexData)
+            {
+                WriteGLfloat(data, value);
+            }
+
+            WriteFloat(data, model.positionX);
+            WriteFloat(data, model.positionY);
+            WriteFloat(data, model.positionZ);
+            WriteFloat(data, model.rotationX);
+            WriteFloat(data, model.rotationY);
+            WriteFloat(data, model.rotationZ);
+            WriteFloat(data, model.scaleX);
+            WriteFloat(data, model.scaleY);
+            WriteFloat(data, model.scaleZ);
+
             WriteFloat(data, model.positionX);
             WriteFloat(data, model.positionY);
             WriteFloat(data, model.positionZ);
@@ -215,6 +238,28 @@ bool NetworkSceneSerializer::Deserialize(
             if (!ReadString(data, offset, model.modelPath) ||
                 !ReadString(data, offset, model.texturePath))
                 return false;
+
+            std::uint32_t vertexCount;
+
+            if (!ReadUInt32(data, offset, vertexCount))
+                return false;
+
+            constexpr std::uint32_t MAX_VERTEX_FLOATS = 10'000'000;
+
+            if (vertexCount > MAX_VERTEX_FLOATS)
+                return false;
+
+            model.fullVertexData.reserve(vertexCount);
+
+            for (std::uint32_t k = 0; k < vertexCount; ++k)
+            {
+                GLfloat value;
+
+                if (!ReadGLfloat(data, offset, value))
+                    return false;
+
+                model.fullVertexData.push_back(value);
+            }
 
             if (!ReadFloat(data, offset, model.positionX) ||
                 !ReadFloat(data, offset, model.positionY) ||

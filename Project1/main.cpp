@@ -615,47 +615,49 @@ int main()
     std::thread networkThread([&]() {
         bool success = true;
 
-        for (size_t i = 0; i < MODEL_OBJECT_COUNT; i++) {
-            SceneProgress& sceneProgress = networkProgress.scenes[i];
+        // Requesting objects
+        //for (size_t i = 0; i < MODEL_OBJECT_COUNT; i++) {
+        //    SceneProgress& sceneProgress = networkProgress.scenes[i];
 
-            //std::string modelID = std::to_string(i + 1);
-            // Request Scene 1-ALL
-            if (!client.SendMessage(
-                MessageType::REQUEST_OBJECTS,
-                "ALL")) // change this specifically
-            {
-                //client.Shutdown();
-                //glfwTerminate();
-                //return -1;
-                sceneProgress.failed.store(true);
-                success = false;
-                break;
-            }
+        //    //std::string modelID = std::to_string(i + 1);
+        //    // Request Scene 1-ALL
+        //    if (!client.SendMessage(
+        //        MessageType::REQUEST_OBJECTS,
+        //        "ALL")) // change this specifically
+        //    {
+        //        //client.Shutdown();
+        //        //glfwTerminate();
+        //        //return -1;
+        //        sceneProgress.failed.store(true);
+        //        success = false;
+        //        break;
+        //    }
 
-            std::vector<NetworkModelObjectData> currentModel;
+        //    std::vector<NetworkModelObjectData> currentModel;
 
-            if (!client.ReceiveModelObjectData(
-                currentModel,
-                [&sceneProgress](uint32_t received, uint32_t total)
-                {
-                    sceneProgress.totalBytes.store(total);
-                    sceneProgress.bytesReceived.store(received);
-                }))
-            {
-                sceneProgress.failed.store(true);
-                success = false;
-                break;
-            }
+        //    if (!client.ReceiveModelObjectData(
+        //        currentModel,
+        //        [&sceneProgress](uint32_t received, uint32_t total)
+        //        {
+        //            sceneProgress.totalBytes.store(total);
+        //            sceneProgress.bytesReceived.store(received);
+        //        }))
+        //    {
+        //        sceneProgress.failed.store(true);
+        //        success = false;
+        //        break;
+        //    }
 
-            sceneProgress.completed.store(true);
+        //    sceneProgress.completed.store(true);
 
-            receivedModelObjects.insert(
-                receivedModelObjects.end(),
-                currentModel.begin(),
-                currentModel.end()
-            );
-        }
+        //    receivedModelObjects.insert(
+        //        receivedModelObjects.end(),
+        //        currentModel.begin(),
+        //        currentModel.end()
+        //    );
+        //}
 
+        // Requesting scenes
         for (size_t i = 0; i < SCENE_COUNT; i++) {
             SceneProgress& sceneProgress = networkProgress.scenes[i];
 

@@ -54,6 +54,7 @@ void SceneInitializer::InitializeScene_1()
         NetworkModelData networkModel;
         networkModel.modelPath = _models[i].modelName;
         networkModel.texturePath = _models[i].texturePath;
+        networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
     }
 

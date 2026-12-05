@@ -11,6 +11,7 @@ struct NetworkModelData
 
     std::string modelPath;
     std::string texturePath;
+    std::vector<GLfloat> fullVertexData;
 
     float positionX = 0.0f;
     float positionY = 0.0f;
