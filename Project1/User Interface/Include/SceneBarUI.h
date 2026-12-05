@@ -10,6 +10,7 @@
 
 struct TestScene {
     std::string name;
+    int sceneID;
     unsigned int thumbnailTexture = 0;
     float progress = 0.0f;
     bool sceneLoaded = false;
@@ -20,7 +21,7 @@ public:
 	SceneBarUI(NetworkProgress& progress);
 	~SceneBarUI();
 public:
-	void draw() override;
+    void draw() override;
 private:
     std::vector<TestScene> _scenes;
     int _activeScene = -1;

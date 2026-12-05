@@ -5,6 +5,7 @@
 #include "../../stb_image.h"
 
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
+	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
 		"Assets/AemeathGame.gif",
 		"Assets/CartethyiaPuppet.gif",
@@ -13,9 +14,10 @@ SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 		"Assets/PhrolovaFacepalm.gif"
 	};
 
-	for (int i = 0; i < 5; i++) {
+	for (int i = 0; i < progress.scenes.size(); i++) {
 		TestScene s;
 		s.name = "Scene " + std::to_string(i + 1);
+		s.sceneID = i + 1;
 		s.thumbnailTexture = LoadTexture(paths[i]);
 		s.sceneLoaded = false;
 		s.progress = (i+1) / 5.0f;
