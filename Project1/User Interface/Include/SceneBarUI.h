@@ -7,6 +7,8 @@
 #define VIEW_ALL 5
 #define VIEW_NONE -1
 
+class CenterProgressBar;
+
 struct Scene {
     std::string name;
     int sceneID;
@@ -22,6 +24,8 @@ public:
 	~SceneBarUI();
 public:
     void draw() override;
+
+    void assignCenterProgressBar(CenterProgressBar* bar);
 private:
     void sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
     void sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
@@ -34,11 +38,16 @@ private:
 
     void unrenderScene(int sceneIndex, Scene& scene);
     void renderScene(int sceneIndex, Scene& scene);
+
+    void showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
+    //void showLargeProgressBarForAll(Scene[] scene, ImVec2 thumbnailSize);
 private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
+    int _pendingScene = -1;
 
     NetworkProgress& _networkProgress;
+    CenterProgressBar* _centerProgressBar;
 
     static unsigned int LoadTexture(const std::string& path);
 };

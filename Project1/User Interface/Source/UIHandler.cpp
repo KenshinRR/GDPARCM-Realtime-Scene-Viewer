@@ -1,13 +1,17 @@
 #include "../Include/UIHandler.h"
 #include "../Include/UI.h"
 
-#include "../Include/TestUI.h"
+#include "../Include/CenterProgressBar.h"
 #include "../Include/SceneBarUI.h"
 
 UIHandler::UIHandler(GLFWwindow* window, NetworkProgress& networkProgress) {
 	IMGUISetUp(window);
 
-	UI* ui = new SceneBarUI(networkProgress);
+	CenterProgressBar* bar = new CenterProgressBar(networkProgress);
+	_uiList.push_back(bar);
+
+	SceneBarUI* ui = new SceneBarUI(networkProgress);
+	ui->assignCenterProgressBar(bar);
 	_uiList.push_back(ui);
 }
 
