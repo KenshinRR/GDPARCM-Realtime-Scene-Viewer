@@ -75,18 +75,16 @@ void SceneBarUI::draw() {
 }
 
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene scene, ImVec2 thumbnailSize) {
-	if (!scene.sceneLoaded) return;
-
 	// click image/thumbnail to render scene
 	if (scene.thumbnailTexture != 0) {
 		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
-			ImVec2(0, 1), ImVec2(1, 0))) {
+			ImVec2(0, 1), ImVec2(1, 0)) && scene.sceneLoaded) {
 			_activeScene = sceneIndex;
 			scene.sceneRendered = true;
 		}
 	} // put buttons instead if images failed to load
 	else {
-		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8))) {
+		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)) && scene.sceneLoaded) {
 			_activeScene = sceneIndex;
 			scene.sceneRendered = true;
 		}
