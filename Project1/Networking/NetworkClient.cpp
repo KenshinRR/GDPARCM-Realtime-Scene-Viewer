@@ -46,12 +46,12 @@ namespace
         while (totalReceived < length)
         {
             // added for download delay
-            int chunkSize = (std::min)(10, length - totalReceived);
+            /*int chunkSize = (std::min)(10, length - totalReceived);*/
 
             int bytesReceived = recv(
                 socket,
                 data + totalReceived,
-                /*length - totalReceived*/ chunkSize,
+                length - totalReceived /*chunkSize*/,
                 0
             );
 
@@ -78,7 +78,7 @@ namespace
 
        
             std::this_thread::sleep_for(
-                std::chrono::milliseconds(30)
+                std::chrono::milliseconds(10)
             );
         }
 

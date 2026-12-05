@@ -128,50 +128,55 @@ std::vector<char> NetworkSceneSerializer::Serialize(
     if (scenes.size() > MAX_SCENES)
         return {};
 
-    WriteUInt32(data, static_cast<std::uint32_t>(scenes.size()));
+    WriteUInt32(
+        data,
+        static_cast<std::uint32_t>(scenes.size()));
 
     for (const NetworkSceneData& scene : scenes)
     {
         if (scene.models.size() > MAX_MODELS_PER_SCENE)
             return {};
 
-        WriteUInt32(data, static_cast<std::uint32_t>(scene.sceneID));
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(scene.sceneID));
+
         WriteFloat(data, scene.brightness);
 
-        WriteUInt32(data, static_cast<std::uint32_t>(scene.models.size()));
+        WriteUInt32(
+            data,
+            static_cast<std::uint32_t>(scene.models.size()));
 
         for (const NetworkModelData& model : scene.models)
         {
             if (model.modelPath.size() > MAX_PATH_LENGTH ||
                 model.texturePath.size() > MAX_PATH_LENGTH)
+            {
                 return {};
+            }
 
+            //
+            // Paths
+            //
             WriteString(data, model.modelPath);
             WriteString(data, model.texturePath);
 
-            WriteString(data, model.modelPath);
-            WriteString(data, model.texturePath);
-
-            // Serialize vertex data
+            //
+            // Vertex data
+            //
             WriteUInt32(
                 data,
-                static_cast<std::uint32_t>(model.fullVertexData.size()));
+                static_cast<std::uint32_t>(
+                    model.fullVertexData.size()));
 
             for (GLfloat value : model.fullVertexData)
             {
                 WriteGLfloat(data, value);
             }
 
-            WriteFloat(data, model.positionX);
-            WriteFloat(data, model.positionY);
-            WriteFloat(data, model.positionZ);
-            WriteFloat(data, model.rotationX);
-            WriteFloat(data, model.rotationY);
-            WriteFloat(data, model.rotationZ);
-            WriteFloat(data, model.scaleX);
-            WriteFloat(data, model.scaleY);
-            WriteFloat(data, model.scaleZ);
-
+            //
+            // Transform data
+            //
             WriteFloat(data, model.positionX);
             WriteFloat(data, model.positionY);
             WriteFloat(data, model.positionZ);
@@ -203,6 +208,7 @@ bool NetworkSceneSerializer::Deserialize(
         return false;
 
     std::size_t offset = 0;
+
     std::uint32_t sceneCount;
 
     if (!ReadUInt32(data, offset, sceneCount))
@@ -216,18 +222,24 @@ bool NetworkSceneSerializer::Deserialize(
     for (std::uint32_t i = 0; i < sceneCount; ++i)
     {
         NetworkSceneData scene;
+
         std::uint32_t sceneID;
         std::uint32_t modelCount;
 
         if (!ReadUInt32(data, offset, sceneID) ||
             !ReadFloat(data, offset, scene.brightness) ||
             !ReadUInt32(data, offset, modelCount))
+        {
             return false;
+        }
 
-        if (sceneID > static_cast<std::uint32_t>(
+        if (sceneID >
+            static_cast<std::uint32_t>(
                 std::numeric_limits<int>::max()) ||
             modelCount > MAX_MODELS_PER_SCENE)
+        {
             return false;
+        }
 
         scene.sceneID = static_cast<int>(sceneID);
 
@@ -237,8 +249,13 @@ bool NetworkSceneSerializer::Deserialize(
 
             if (!ReadString(data, offset, model.modelPath) ||
                 !ReadString(data, offset, model.texturePath))
+            {
                 return false;
+            }
 
+            //
+            // Read fullVertexData
+            //
             std::uint32_t vertexCount;
 
             if (!ReadUInt32(data, offset, vertexCount))
@@ -261,6 +278,9 @@ bool NetworkSceneSerializer::Deserialize(
                 model.fullVertexData.push_back(value);
             }
 
+            //
+            // Read transform data
+            //
             if (!ReadFloat(data, offset, model.positionX) ||
                 !ReadFloat(data, offset, model.positionY) ||
                 !ReadFloat(data, offset, model.positionZ) ||
@@ -270,19 +290,22 @@ bool NetworkSceneSerializer::Deserialize(
                 !ReadFloat(data, offset, model.scaleX) ||
                 !ReadFloat(data, offset, model.scaleY) ||
                 !ReadFloat(data, offset, model.scaleZ))
+            {
                 return false;
+            }
 
-            scene.models.push_back(model);
+            scene.models.push_back(std::move(model));
         }
 
-        receivedScenes.push_back(scene);
+        receivedScenes.push_back(std::move(scene));
     }
 
-    // Reject incomplete or unexpected trailing data.
+    // Reject incomplete or trailing data.
     if (offset != data.size())
         return false;
 
     scenes = std::move(receivedScenes);
+
     return true;
 }
 

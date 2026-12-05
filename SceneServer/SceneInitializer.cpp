@@ -100,12 +100,12 @@ void SceneInitializer::InitializeScene_2()
     //      LOADING THE OBJECTS
     std::vector<NetworkModelData> networkModels;
 
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 4; i++)
     {
         std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
-        networkModel.modelPath = _models[i].modelName;
-        networkModel.texturePath = _models[i].texturePath;
+        networkModel.modelPath = _models[i + 3].modelName;
+        networkModel.texturePath = _models[i + 3].texturePath;
         networkModels.push_back(networkModel);
     }
 
@@ -125,10 +125,6 @@ void SceneInitializer::InitializeScene_2()
     networkModels[3].positionX = 1;
     networkModels[3].positionY = -2;
     networkModels[3].positionZ = -8;
-
-    networkModels[4].positionX = -4;
-    networkModels[4].positionY = -5;
-    networkModels[4].positionZ = 5;
 
     //      LIGHT
     float brightness = 0.5f;
