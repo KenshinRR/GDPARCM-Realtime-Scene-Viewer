@@ -74,6 +74,8 @@ void SceneBarUI::draw() {
 		std::cout << "Viewing all scenes" << std::endl;
 	}
 
+	checkPendingScene();
+
 	ImGui::End();
 }
 
@@ -87,14 +89,21 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 		ImVec2(0, 1), ImVec2(1, 0))) {
 		if (!scene.sceneLoaded) {
 			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
+			_pendingScene = sceneIndex;
 			_centerProgressBar->singleScene(sceneIndex);
 			return;
 		}
 
 		if (!scene.sceneRendered) {
 			// unrender current rendered scene if there are any
-			unrenderScene(sceneIndex, scene);
+			unrenderScene();
 			renderScene(sceneIndex, scene);
+			return;
+		}
+
+		if (scene.sceneRendered) {
+			unrenderScene();
+			return;
 		}
 	}
 }
@@ -145,8 +154,8 @@ void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailS
 	if (scene.sceneLoaded) {
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
 
+			unrenderScene();
 			unloadScene(sceneIndex, scene);
-			unrenderScene(sceneIndex, scene);
 
 			// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
 			if (sceneIndex == _activeScene) {
@@ -204,8 +213,10 @@ void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
 	sceneProgress.completed.store(true);
 }
 
-void SceneBarUI::unrenderScene(int sceneIndex, Scene& scene) {
-	std::cout << "Unrender Scene " + sceneIndex + 1 << std::endl;
+void SceneBarUI::unrenderScene() {
+	for (Scene& scene : _scenes) {
+		scene.sceneRendered = false;
+	}
 }
 
 void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
@@ -214,9 +225,35 @@ void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
 	scene.sceneRendered = true;
 }
 
-void SceneBarUI::showLargeProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+void SceneBarUI::checkPendingScene() {
+	if (_pendingScene == -1) {
+		return;
+	}
 
+	SceneProgress& sceneProgress = _networkProgress.scenes[_pendingScene];
 
+	if (sceneProgress.failed.load()) {
+		_pendingScene = -1;	
+		_centerProgressBar->hide();
+		std::cout << "Failed to load scene." << std::endl;
+		return;
+	}
+
+	if (!sceneProgress.completed.load()) {
+		return;
+	}
+
+	Scene& scene = _scenes[_pendingScene];
+
+	scene.sceneLoaded = true;
+	scene.progress = 1.0f;
+
+	_centerProgressBar->hide();
+
+	unrenderScene();
+	renderScene(_pendingScene, scene);
+
+	_pendingScene = -1;
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {
