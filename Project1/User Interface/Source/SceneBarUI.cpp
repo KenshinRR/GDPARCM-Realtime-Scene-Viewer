@@ -78,8 +78,9 @@ void SceneBarUI::draw() {
 		_pendingScene = -1;
 
 		_pendingAll = true;
-
+		SceneManager::getInstance().setLoadAll(true);
 		_centerProgressBar->allScenes();
+
 	}
 
 	checkPendingScene();
@@ -103,6 +104,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 
 			_centerProgressBar->singleScene(sceneIndex);
 			SceneManager::getInstance().setScene(sceneIndex);
+
 			return;
 		}
 
@@ -110,6 +112,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			unrenderScene();
 			renderScene(sceneIndex, scene);
 			SceneManager::getInstance().setScene(sceneIndex);
+			SceneManager::getInstance().setLoadAll(false);
 			return;
 		}
 
@@ -118,6 +121,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			unrenderScene();
 			renderScene(sceneIndex, scene);
 			SceneManager::getInstance().setScene(sceneIndex);
+			SceneManager::getInstance().setLoadAll(false);
 			return;
 		}
 
@@ -150,6 +154,7 @@ void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnail
 	if (completed) {
 		scene.progress = 1.0f;
 		scene.sceneLoaded = true;
+		SceneManager::getInstance().setSceneLoadState(true, sceneIndex);
 	}
 
 	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, IM_COL32(120, 200, 60, 255));
@@ -230,7 +235,7 @@ void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
 	scene.sceneLoaded = true;
 	scene.sceneRendered = false;
 	scene.progress = 1;
-	SceneManager::getInstance().setSceneLoadState(true, sceneIndex);
+	//SceneManager::getInstance().setSceneLoadState(true, sceneIndex);
 	sceneProgress.completed.store(true);
 }
 
@@ -252,6 +257,7 @@ void SceneBarUI::renderAllScenes() {
 	for (Scene& scene : _scenes) {
 		scene.sceneRendered = scene.sceneLoaded;
 	}
+	
 
 	std::cout << "Rendering all scenes" << std::endl;
 
@@ -281,7 +287,7 @@ void SceneBarUI::checkPendingScene() {
 	scene.sceneLoaded = true;
 	scene.progress = 1.0f;
 
-	SceneManager::getInstance().setSceneLoadState(true, _pendingScene);
+	
 
 	_centerProgressBar->hide();
 

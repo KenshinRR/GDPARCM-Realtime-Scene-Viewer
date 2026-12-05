@@ -1,5 +1,5 @@
 #include "SceneManager.h"
-
+#include <iostream>
 
 SceneManager::SceneManager() : sceneLoadState(5, false)
 {
@@ -36,13 +36,15 @@ bool SceneManager::getSceneLoadState(int sceneNumber)
 
 bool SceneManager::checkAllScenes()
 {
-	bool result = true;
+	int index = 0;
 	for(bool state : sceneLoadState) {
+		
+		index++;
 		if (!state)
-			result = false;
+			return false;
 	}
 
-	return result;
+	return true;
 }
 
 void SceneManager::setLoadAll(bool cond)
