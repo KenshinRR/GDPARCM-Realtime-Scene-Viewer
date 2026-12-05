@@ -79,14 +79,14 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 	if (scene.thumbnailTexture != 0) {
 		if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
 			ImVec2(0, 1), ImVec2(1, 0)) && scene.sceneLoaded) {
-			_activeScene = sceneIndex;
-			scene.sceneRendered = true;
+			unrenderScene(sceneIndex, scene);
+			renderScene(sceneIndex, scene);
 		}
 	} // put buttons instead if images failed to load
 	else {
 		if (ImGui::Button(scene.name.c_str(), ImVec2(thumbnailSize.x + 8, thumbnailSize.y + 8)) && scene.sceneLoaded) {
-			_activeScene = sceneIndex;
-			scene.sceneRendered = true;
+			unrenderScene(sceneIndex, scene);
+			renderScene(sceneIndex, scene);
 		}
 	}
 }
@@ -138,6 +138,7 @@ void SceneBarUI::SceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailS
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
 
 			unloadScene(sceneIndex, scene);
+			unrenderScene(sceneIndex, scene);
 
 			// for when the user selected only one scene, it will change _activeScene to -1 which is NONE
 			if (sceneIndex == _activeScene) {
@@ -193,6 +194,16 @@ void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
 	scene.progress = 1;
 
 	sceneProgress.completed.store(true);
+}
+
+void SceneBarUI::unrenderScene(int sceneIndex, Scene& scene) {
+	std::cout << "Unrender Scene " + sceneIndex + 1 << std::endl;
+}
+
+void SceneBarUI::renderScene(int sceneIndex, Scene& scene) {
+	std::cout << "Render Scene " + sceneIndex + 1 << std::endl;
+	_activeScene = sceneIndex;
+	scene.sceneRendered = true;
 }
 
 unsigned int SceneBarUI::LoadTexture(const std::string& path) {

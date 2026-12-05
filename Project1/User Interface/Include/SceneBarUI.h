@@ -31,6 +31,9 @@ private:
 
     void unloadScene(int sceneIndex, Scene& scene);
     void loadScene(int sceneIndex, Scene& scene);
+
+    void unrenderScene(int sceneIndex, Scene& scene);
+    void renderScene(int sceneIndex, Scene& scene);
 private:
     std::vector<Scene> _scenes;
     int _activeScene = -1;
