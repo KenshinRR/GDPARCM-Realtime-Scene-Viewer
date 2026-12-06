@@ -10,9 +10,8 @@ UIHandler::UIHandler(GLFWwindow* window, NetworkProgress& networkProgress) {
     CenterProgressBar* bar = new CenterProgressBar(networkProgress);
     _uiList.push_back(bar);
 
-    SceneBarUI* ui = new SceneBarUI(networkProgress);
+    SceneBarUI* ui = new SceneBarUI(networkProgress, bar);
 	_sceneBarUI = ui;
-    ui->assignCenterProgressBar(bar);
     _uiList.push_back(ui);
 }
 

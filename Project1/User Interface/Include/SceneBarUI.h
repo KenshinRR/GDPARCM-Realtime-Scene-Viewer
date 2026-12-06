@@ -21,12 +21,10 @@ struct Scene {
 
 class SceneBarUI : public UI {
 public:
-    SceneBarUI(NetworkProgress& progress);
+    SceneBarUI(NetworkProgress& progress, CenterProgressBar* bar);
     ~SceneBarUI();
 public:
     void draw() override;
-
-    void assignCenterProgressBar(CenterProgressBar* bar);
 
     void setOnUnloadScene(std::function<void(int)> unload);
     void setOnLoadScene(std::function<void(int)> load);

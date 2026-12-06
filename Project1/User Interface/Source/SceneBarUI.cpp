@@ -7,7 +7,7 @@
 #include "../Include/CenterProgressBar.h"
 #include "../../SceneManager.h"
 
-SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
+SceneBarUI::SceneBarUI(NetworkProgress& progress, CenterProgressBar* bar) : _networkProgress(progress),  _centerProgressBar(bar){
 	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
 		"Assets/Scene_1_Thumbnail.png",
@@ -82,10 +82,6 @@ void SceneBarUI::draw() {
 	ImGui::End();
 }
 
-void SceneBarUI::assignCenterProgressBar(CenterProgressBar* bar) {
-	_centerProgressBar = bar;
-}
-
 void SceneBarUI::setOnUnloadScene(std::function<void(int)> unload) {
 	_onUnloadScene = unload;
 }
@@ -138,11 +134,6 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			return;
 		}
 
-		//if (scene.sceneRendered) {
-		//	unrenderScene();
-		//	
-		//	return;
-		//}
 	}
 }
 
