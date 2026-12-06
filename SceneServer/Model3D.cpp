@@ -6,7 +6,7 @@ Model3D::Model3D(glm::vec3 position,
 {
 	this->position = position;
 	this->rotation = { 0,0,0 };
-	this->scale = { 0.1f,0.1f,0.1f };
+	this->scale = { 1.0f,1.0f,1.0f };
     theta_x = 0.f;
     theta_y = 0.f; 
     theta_z = 0.f;
