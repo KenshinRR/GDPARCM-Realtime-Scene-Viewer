@@ -57,4 +57,14 @@ bool SceneManager::getLoadAll()
 	return this->loadAll;
 }
 
+void SceneManager::setShouldRender(bool cond)
+{
+	this->shouldRender = cond;
+}
+
+bool SceneManager::getShouldRender()
+{
+	return this->shouldRender;
+}
+
 

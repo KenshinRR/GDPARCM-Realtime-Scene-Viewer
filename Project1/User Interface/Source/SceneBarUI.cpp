@@ -79,6 +79,7 @@ void SceneBarUI::draw() {
 
 		_pendingAll = true;
 		SceneManager::getInstance().setLoadAll(true);
+		SceneManager::getInstance().setShouldRender(true);
 		_centerProgressBar->allScenes();
 
 	}
@@ -112,7 +113,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			_pendingScene = sceneIndex;
 			_centerProgressBar->singleScene(sceneIndex);
 			SceneManager::getInstance().setScene(sceneIndex);
-
+			SceneManager::getInstance().setShouldRender(true);
 			return;
 		}
 
@@ -121,6 +122,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			renderScene(sceneIndex, scene);
 			SceneManager::getInstance().setScene(sceneIndex);
 			SceneManager::getInstance().setLoadAll(false);
+			SceneManager::getInstance().setShouldRender(true);
 			return;
 		}
 
@@ -130,6 +132,7 @@ void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnai
 			renderScene(sceneIndex, scene);
 			SceneManager::getInstance().setScene(sceneIndex);
 			SceneManager::getInstance().setLoadAll(false);
+			SceneManager::getInstance().setShouldRender(true);
 			return;
 		}
 
@@ -239,6 +242,9 @@ void SceneBarUI::unloadScene(int sceneIndex, Scene& scene) {
 	sceneProgress.failed.store(false);
 	sceneProgress.completed.store(false);
 	SceneManager::getInstance().setSceneLoadState(false, sceneIndex);
+	if(SceneManager::getInstance().getScene() == sceneIndex)
+		SceneManager::getInstance().setShouldRender(false);
+	//SceneManager::getInstance().setScene(0);
 
 	if (_onUnloadScene) {
 		_onUnloadScene(sceneIndex);
