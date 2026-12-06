@@ -6,7 +6,8 @@ using namespace std;
 
 int main()
 {
-    cout << "test run";
+    std::cout << "test run\n";
+
     Server server;
 
     if (!server.Initialize())
@@ -17,13 +18,25 @@ int main()
         server.Shutdown();
         return 1;
     }
+
     while (true)
     {
-        if (server.AcceptClient())
+        SOCKET clientSocket =
+            server.AcceptClient();
+
+        if (clientSocket ==
+            INVALID_SOCKET)
         {
-            server.HandleClient();
+            continue;
         }
+
+        std::thread(
+            &Server::HandleClient,
+            &server,
+            clientSocket)
+            .detach();
     }
+
     server.Shutdown();
 
     return 0;

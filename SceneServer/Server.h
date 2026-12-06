@@ -1,29 +1,34 @@
-
 #pragma once
 
 #include <winsock2.h>
+
+#include <vector>
+
 #include "../Common/NetworkSceneData.h"
 #include "SceneInitializer.h"
-#include <vector>
+
 class Server
 {
 public:
+    Server();
+    ~Server();
+
     bool Initialize();
     bool Start();
-    bool AcceptClient();
-    void HandleClient();
     void Shutdown();
-    void CloseClientConnection();
+
+    SOCKET AcceptClient();
+
+    void HandleClient(SOCKET clientSocket);
+    void SendSceneData(SOCKET clientSocket);
 
 private:
-    void SendSceneData();
-    void SendObjectData();
+    void CloseClientConnection(SOCKET clientSocket);
 
 private:
     SOCKET serverSocket = INVALID_SOCKET;
-    SOCKET clientSocket = INVALID_SOCKET;
-    std::vector<NetworkSceneData> scenes;
-    //std::vector<NetworkModelObjectData> models;
     bool winsockInitialized = false;
+
+    std::vector<NetworkSceneData> scenes;
     SceneInitializer sceneInitializer;
 };
