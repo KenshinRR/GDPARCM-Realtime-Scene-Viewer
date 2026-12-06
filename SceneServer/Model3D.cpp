@@ -165,7 +165,7 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8 * sizeof(float),
         (void*)0
 
     );
@@ -178,7 +178,7 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8 * sizeof(float),
         (void*)litPtr
 
     );
@@ -191,34 +191,34 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8 * sizeof(float),
         (void*)uvPtr
     );
     glEnableVertexAttribArray(2);
 
-    //tangent point
-    GLintptr tangentPtr = 8 * sizeof(float);
-    glVertexAttribPointer(
-        3, //3 == tangent
-        3, //T (XYZ)
-        GL_FLOAT,
-        GL_FALSE,
-        14 * sizeof(float),
-        (void*)tangentPtr
-    );
-    glEnableVertexAttribArray(3);
+    ////tangent point
+    //GLintptr tangentPtr = 8 * sizeof(float);
+    //glVertexAttribPointer(
+    //    3, //3 == tangent
+    //    3, //T (XYZ)
+    //    GL_FLOAT,
+    //    GL_FALSE,
+    //    14 * sizeof(float),
+    //    (void*)tangentPtr
+    //);
+    //glEnableVertexAttribArray(3);
 
     //bitangent 
-    GLintptr bitangentPtr = 11 * sizeof(float);
-    glVertexAttribPointer(
-        4, //4 == bitangent
-        3, //B(XYZ)
-        GL_FLOAT,
-        GL_FALSE,
-        14 * sizeof(float),
-        (void*)bitangentPtr
-    );
-    glEnableVertexAttribArray(4);
+    //GLintptr bitangentPtr = 11 * sizeof(float);
+    //glVertexAttribPointer(
+    //    4, //4 == bitangent
+    //    3, //B(XYZ)
+    //    GL_FLOAT,
+    //    GL_FALSE,
+    //    14 * sizeof(float),
+    //    (void*)bitangentPtr
+    //);
+    //glEnableVertexAttribArray(4);
 }
 
 void Model3D::deleteVAO()

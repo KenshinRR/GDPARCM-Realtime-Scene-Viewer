@@ -23,9 +23,15 @@ protected:
 	float theta_z;
 	glm::mat4 identity_matrix4;
 
-	Shader* shaderProg;
-	GLuint VAO, VBO;
+	Shader* shaderProg = nullptr;
+
+	const char* vertexPath = nullptr;
+	const char* fragmentPath = nullptr;
+
+	GLuint VAO = 0, VBO = 0;
 	std::vector<GLfloat> fullVertexData;
+
+	bool initialized = false;
 
 public:
 	Model3D(glm::vec3 position,
@@ -46,6 +52,7 @@ public:
 	void initVAO();
 
 	void deleteVAO();
+	void initialize();
 
 public:
 	void setFullVertexData(std::vector<GLfloat> fullVertexData);
