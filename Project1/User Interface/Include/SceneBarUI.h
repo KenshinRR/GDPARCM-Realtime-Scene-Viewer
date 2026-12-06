@@ -29,6 +29,7 @@ public:
     void assignCenterProgressBar(CenterProgressBar* bar);
 
     void setOnUnloadScene(std::function<void(int)> unload);
+    void setOnLoadScene(std::function<void(int)> load);
 private:
     void sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
     void sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnailSize);
@@ -58,6 +59,7 @@ private:
     CenterProgressBar* _centerProgressBar;
 
     std::function<void(int)> _onUnloadScene;
+    std::function<void(int)> _onLoadScene;
 
     static unsigned int LoadTexture(const std::string& path);
 };
