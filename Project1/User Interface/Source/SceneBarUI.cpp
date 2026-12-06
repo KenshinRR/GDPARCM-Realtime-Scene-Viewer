@@ -10,11 +10,11 @@
 SceneBarUI::SceneBarUI(NetworkProgress& progress) : _networkProgress(progress) {
 	// images to be changed to screenshot/preview of the scene
 	const char* paths[] = {
-		"Assets/AemeathGame.gif",
-		"Assets/CartethyiaPuppet.gif",
-		"Assets/MornyeThinking.gif",
-		"Assets/Elis.png",
-		"Assets/PhrolovaFacepalm.gif"
+		"Assets/Scene_1_Thumbnail.png",
+		"Assets/Scene_2_Thumbnail.png",
+		"Assets/Scene_3_Thumbnail.png",
+		"Assets/Scene_4_Thumbnail.png",
+		"Assets/Scene_5_Thumbnail.png"
 	};
 
 	for (int i = 0; i < progress.scenes.size(); i++) {

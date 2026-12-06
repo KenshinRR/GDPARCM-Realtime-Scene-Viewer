@@ -66,11 +66,11 @@ void SceneInitializer::InitializeScene_1()
 
     networkModels[1].positionX = -1;
     networkModels[1].positionY = -1;
-    networkModels[1].positionZ = -5;
+    networkModels[1].positionZ = -2.5;
 
     networkModels[2].positionX = -2;
     networkModels[2].positionY = -1;
-    networkModels[2].positionZ = -5;
+    networkModels[2].positionZ = -2.5;
 
     //      LIGHT
     float brightness = 0.5f;
@@ -100,7 +100,7 @@ void SceneInitializer::InitializeScene_2()
     //      LOADING THE OBJECTS
     std::vector<NetworkModelData> networkModels;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 7; i++)
     {
         std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
         NetworkModelData networkModel;
@@ -112,21 +112,33 @@ void SceneInitializer::InitializeScene_2()
 
     std::cout << "Setting Positions of Scene 2!\n";
 	// Setting position
-    networkModels[0].positionX = 0;
-    networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -1;
+    networkModels[0].positionX = 1.5;
+    networkModels[0].positionY = -1;
+    networkModels[0].positionZ = 2;
 
-    networkModels[1].positionX = -1;
-    networkModels[1].positionY = -1;
-    networkModels[1].positionZ = -5;
+    networkModels[1].positionX = 1;
+    networkModels[1].positionY = 0;
+    networkModels[1].positionZ = 1.5;
 
-    networkModels[2].positionX = -2;
-    networkModels[2].positionY = -1;
-    networkModels[2].positionZ = -5;
+    networkModels[2].positionX = -1;
+    networkModels[2].positionY = 0.5;
+    networkModels[2].positionZ = -0.5;
 
     networkModels[3].positionX = 1;
-    networkModels[3].positionY = -2;
-    networkModels[3].positionZ = -8;
+    networkModels[3].positionY = -1;
+    networkModels[3].positionZ = -3;
+
+    networkModels[4].positionX = 1;
+    networkModels[4].positionY = 1;
+    networkModels[4].positionZ = -1.5;
+
+    networkModels[5].positionX = 1;
+    networkModels[5].positionY = 0.5;
+    networkModels[5].positionZ = 1.5;
+
+    networkModels[6].positionX = 1;
+    networkModels[6].positionY = -0.5;
+    networkModels[6].positionZ = -1.5;
 
     //      LIGHT
     float brightness = 0.5f;
@@ -171,17 +183,17 @@ void SceneInitializer::InitializeScene_3()
     networkModels[0].positionY = 0;
     networkModels[0].positionZ = -1;
 
-    networkModels[1].positionX = -3;
+    networkModels[1].positionX = -1.5;
     networkModels[1].positionY = -2;
-    networkModels[1].positionZ = -5;
+    networkModels[1].positionZ = -2.5;
 
     networkModels[2].positionX = -1;
-    networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -3;
+    networkModels[2].positionY = -1.5;
+    networkModels[2].positionZ = -1.5;
 
     networkModels[3].positionX = 1;
-    networkModels[3].positionY = -4;
-    networkModels[3].positionZ = -7;
+    networkModels[3].positionY = -2.5;
+    networkModels[3].positionZ = -2.5;
 
     networkModels[4].positionX = -1;
     networkModels[4].positionY = -3;
@@ -189,20 +201,20 @@ void SceneInitializer::InitializeScene_3()
 
     networkModels[5].positionX = 1;
     networkModels[5].positionY = 0;
-    networkModels[5].positionZ = -3;
+    networkModels[5].positionZ = -1.5;
 
     // Models 6–9 retain their constructor positions.
     networkModels[6].positionX = 0;
-    networkModels[6].positionY = -3;
-    networkModels[6].positionZ = -6;
+    networkModels[6].positionY = -1.5;
+    networkModels[6].positionZ = -2;
 
-    networkModels[7].positionX = -4;
-    networkModels[7].positionY = -7;
-    networkModels[7].positionZ = -2;
+    networkModels[7].positionX = -1.75;
+    networkModels[7].positionY = -2.5;
+    networkModels[7].positionZ = -1.5;
 
-    networkModels[8].positionX = -5;
+    networkModels[8].positionX = -1.5;
     networkModels[8].positionY = 0;
-    networkModels[8].positionZ = -10;
+    networkModels[8].positionZ = -2.5;
 
     //      LIGHT
     float brightness = 0.5f;
@@ -244,47 +256,47 @@ void SceneInitializer::InitializeScene_4()
     std::cout << "Setting Positions of Scene 4!\n";
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -3;
+    networkModels[0].positionZ = -1.5;
 
-    networkModels[1].positionX = -2;
-    networkModels[1].positionY = -3;
-    networkModels[1].positionZ = -7;
+    networkModels[1].positionX = -1.5;
+    networkModels[1].positionY = -2;
+    networkModels[1].positionZ = -2.5;
 
-    networkModels[2].positionX = -8;
+    networkModels[2].positionX = -2.5;
     networkModels[2].positionY = -1;
-    networkModels[2].positionZ = -3;
+    networkModels[2].positionZ = -1.5;
 
-    networkModels[3].positionX = 3;
-    networkModels[3].positionY = -3;
-    networkModels[3].positionZ = -6;
+    networkModels[3].positionX = 2.5;
+    networkModels[3].positionY = -1.5;
+    networkModels[3].positionZ = -2.5;
 
     networkModels[4].positionX = -1;
-    networkModels[4].positionY = -7;
-    networkModels[4].positionZ = -3;
+    networkModels[4].positionY = -2.5;
+    networkModels[4].positionZ = -2.5;
 
-    networkModels[5].positionX = 4;
+    networkModels[5].positionX = 2;
     networkModels[5].positionY = 0;
-    networkModels[5].positionZ = -5;
+    networkModels[5].positionZ = -2.5;
 
-    networkModels[6].positionX = -5;
-    networkModels[6].positionY = -5;
-    networkModels[6].positionZ = -0;
+    networkModels[6].positionX = -2.5;
+    networkModels[6].positionY = -2.5;
+    networkModels[6].positionZ = 0;
 
-    networkModels[7].positionX = -4;
-    networkModels[7].positionY = -5;
-    networkModels[7].positionZ = -8;
+    networkModels[7].positionX = -1.5;
+    networkModels[7].positionY = -2;
+    networkModels[7].positionZ = -2.5;
 
     networkModels[8].positionX = 5;
-    networkModels[8].positionY = -7;
-    networkModels[8].positionZ = -10;
+    networkModels[8].positionY = -1.5;
+    networkModels[8].positionZ = -2.5;
 
     networkModels[9].positionX = -3;
-    networkModels[9].positionY = -8;
-    networkModels[9].positionZ = -10;
+    networkModels[9].positionY = -2;
+    networkModels[9].positionZ = -2.5;
 
-    networkModels[10].positionX = 8;
+    networkModels[10].positionX = 3;
     networkModels[10].positionY = 0;
-    networkModels[10].positionZ = -9;
+    networkModels[10].positionZ = -3;
 
     /////////
 
@@ -338,31 +350,31 @@ void SceneInitializer::InitializeScene_5()
     std::cout << "Setting Positions of Scene 5!\n";
     networkModels[0].positionX = 0;
     networkModels[0].positionY = 0;
-    networkModels[0].positionZ = -5;
+    networkModels[0].positionZ = -2;
 
-    networkModels[1].positionX = -5;
-    networkModels[1].positionY = -5;
-    networkModels[1].positionZ = -10;
+    networkModels[1].positionX = -2;
+    networkModels[1].positionY = -2;
+    networkModels[1].positionZ = -0;
 
-    networkModels[2].positionX = -8;
-    networkModels[2].positionY = -5;
-    networkModels[2].positionZ = -10;
+    networkModels[2].positionX = -0;
+    networkModels[2].positionY = -2.5;
+    networkModels[2].positionZ = -0;
 
-    networkModels[3].positionX = 5;
-    networkModels[3].positionY = -10;
-    networkModels[3].positionZ = -15;
+    networkModels[3].positionX = 2.5;
+    networkModels[3].positionY = 0;
+    networkModels[3].positionZ = 1.5;
 
     networkModels[4].positionX = -3;
-    networkModels[4].positionY = -15;
-    networkModels[4].positionZ = -20;
+    networkModels[4].positionY = -1.5;
+    networkModels[4].positionZ = -2;
 
-    networkModels[5].positionX = 8;
+    networkModels[5].positionX = 1.5;
     networkModels[5].positionY = 0;
-    networkModels[5].positionZ = -20;
+    networkModels[5].positionZ = -2;
 
-    networkModels[6].positionX = -6;
+    networkModels[6].positionX = -2.5;
     networkModels[6].positionY = 0;
-    networkModels[6].positionZ = -10;
+    networkModels[6].positionZ = -1.5;
 
     ///////////
 
