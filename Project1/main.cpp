@@ -837,11 +837,11 @@ int main()
             SceneManager::getInstance().getSceneLoadState(currentScene))
         {
             std::vector<Model3D*> modelsToRender;
-
+            
             bool renderAll =
                 SceneManager::getInstance().checkAllScenes() &&
                 SceneManager::getInstance().getLoadAll();
-
+            std::cout <<"are we asking to render all?" << renderAll << std::endl;
             // STEP 1: Access scenes safely
             {
                 std::lock_guard<std::mutex> lock(scenesMutex);
@@ -857,7 +857,7 @@ int main()
                         }
                     }
                 }
-                else
+                else if(!SceneManager::getInstance().getLoadAll())
                 {
                     // Collect models from the selected scene
                     for (Model3D* model : scenes[currentScene])
