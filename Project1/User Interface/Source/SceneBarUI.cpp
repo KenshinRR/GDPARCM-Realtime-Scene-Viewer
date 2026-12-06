@@ -96,16 +96,20 @@ void SceneBarUI::setOnUnloadScene(std::function<void(int)> unload) {
 	_onUnloadScene = unload;
 }
 
+void SceneBarUI::setOnLoadScene(std::function<void(int)> load) {
+	_onLoadScene = load;
+}
+
 void SceneBarUI::sceneRenderButton(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
 	// click image/thumbnail to render scene
 	if (ImGui::ImageButton("thumb", (ImTextureID)(intptr_t)scene.thumbnailTexture, thumbnailSize,
 		ImVec2(0, 1), ImVec2(1, 0))) {
 
-		_pendingScene = sceneIndex;
+		_pendingScene = -1;
+		_pendingAll = false;
 
 		if (!scene.sceneLoaded) {
-			//showLargeProgressBar(sceneIndex, scene, thumbnailSize);
-
+			_pendingScene = sceneIndex;
 			_centerProgressBar->singleScene(sceneIndex);
 			SceneManager::getInstance().setScene(sceneIndex);
 
@@ -174,12 +178,14 @@ void SceneBarUI::sceneProgressBar(int sceneIndex, Scene& scene, ImVec2 thumbnail
 		ImGui::Text("Loading Complete.");
 	}
 	else if (total > 0) {
-		ImGui::Text("%u / %u bytes", received, total);
+		
 	}
-
 }
 
 void SceneBarUI::sceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailSize) {
+
+	SceneProgress& progress = _networkProgress.scenes[sceneIndex];
+
 	if (scene.sceneLoaded) {
 		if (ImGui::Button("X", ImVec2(thumbnailSize.x + 8, 0))) {
 
@@ -192,20 +198,15 @@ void SceneBarUI::sceneLoadToggle(int sceneIndex, Scene& scene, ImVec2 thumbnailS
 			}
 		}
 	}
+	else if (progress.downloading.load()) {
+		ImGui::BeginDisabled();
+		ImGui::Button("Downloading. . .", ImVec2(thumbnailSize.x + 8, 0));
+		ImGui::EndDisabled();
+	}
 	else {
-		bool disable = false;
-		
-		if (scene.progress > 0) {
-			disable = true;
-		}
-
-		ImGui::BeginDisabled(disable);
-
 		if (ImGui::Button("Load Scene", ImVec2(thumbnailSize.x + 8, 0))) {
 			loadScene(sceneIndex, scene);
 		}
-
-		ImGui::EndDisabled();
 	}
 }
 
@@ -250,11 +251,14 @@ void SceneBarUI::loadScene(int sceneIndex, Scene& scene) {
 
 	SceneProgress& sceneProgress = _networkProgress.scenes[sceneIndex];
 
-	scene.sceneLoaded = true;
+	scene.sceneLoaded = false;
 	scene.sceneRendered = false;
-	scene.progress = 1;
-	//SceneManager::getInstance().setSceneLoadState(true, sceneIndex);
-	sceneProgress.completed.store(true);
+	scene.progress = 0.0f;
+	SceneManager::getInstance().setSceneLoadState(false, sceneIndex);
+
+	if (_onLoadScene) {
+		_onLoadScene(sceneIndex);
+	}
 }
 
 void SceneBarUI::unrenderScene() {

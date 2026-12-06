@@ -355,6 +355,116 @@ void addModelToScene(
     }
 }
 
+void loadSceneData(int sceneIndex, 
+    NetworkProgress& networkProgress,
+    std::vector<NetworkSceneData>& receivedScenes,
+    std::mutex& receivedScenesMutex,
+    std::vector<std::thread>& networkThreads,
+    std::atomic<bool>& networkSucceeded) {
+
+    if (sceneIndex < 0 || sceneIndex >= SCENE_COUNT) {
+        return;
+    }
+
+    SceneProgress& sceneProgress = networkProgress.scenes[sceneIndex];
+
+    bool alreadyDownloading = false;
+
+    // return when its already downloading
+    if (!sceneProgress.downloading.compare_exchange_strong(alreadyDownloading, true)) {
+        return;
+    }
+
+    sceneProgress.bytesReceived.store(0);
+    sceneProgress.totalBytes.store(0);
+    sceneProgress.completed.store(false);
+    sceneProgress.failed.store(false);
+
+    networkThreads.emplace_back([&, sceneIndex]()
+        {
+            // Create a separate client/socket for this thread
+            NetworkClient client;
+
+            // Initialize Winsock
+            if (!client.Initialize())
+            {
+                glfwTerminate();
+                return -1;
+            }
+
+            // Connect to server
+            if (!client.ConnectToServer("127.0.0.1", 8080))
+            {
+                client.Shutdown();
+                glfwTerminate();
+                return -1;
+            }
+
+            const std::string sceneID = std::to_string(sceneIndex + 1);
+
+            if (!client.SendMessage(
+                MessageType::REQUEST_SCENE,
+                sceneID))
+            {
+                sceneProgress.failed.store(true);
+                networkSucceeded.store(false);
+                client.Shutdown();
+                return -1;
+            }
+
+            std::vector<NetworkSceneData> currentScene;
+
+            if (!client.ReceiveSceneData(
+                currentScene,
+                [&sceneProgress](uint32_t received, uint32_t total)
+                {
+                    sceneProgress.bytesReceived.store(received);
+                    sceneProgress.totalBytes.store(total);
+                }))
+            {
+                sceneProgress.failed.store(true);
+                networkSucceeded.store(false);
+                client.Shutdown();
+                return -1;
+            }
+
+            {
+                std::lock_guard<std::mutex> lock(receivedScenesMutex);
+
+                for (const NetworkSceneData& scene : currentScene)
+                {
+
+
+                    // Iterate through models belonging to this scene
+                    for (const NetworkModelData& model : scene.models)
+                    {
+                        std::cout << "Position: "
+                            << model.positionX << ", "
+                            << model.positionY << ", "
+                            << model.positionZ << std::endl;
+
+                        addModelToScene(model.fullVertexData, scene.sceneID - 1, glm::vec3(model.positionX, model.positionY, model.positionZ));
+
+                    }
+                }
+
+
+                receivedScenes.insert(
+                    receivedScenes.end(),
+                    currentScene.begin(),
+                    currentScene.end());
+
+            }
+
+            sceneProgress.completed.store(true);
+            sceneProgress.downloading.store(false);
+
+            client.Shutdown();
+
+        });
+}
+
+
 void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
     if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
         rightMouseButton = true;
@@ -477,23 +587,27 @@ void unloadSceneData(int sceneIndex,
 
     if (sceneIndex < 0 || sceneIndex >= SCENE_COUNT) return;
 
-    // free up the models
-    for (Model3D* model : scenes[sceneIndex]) {
-        model->deleteVAO();
-        delete model;
+    {
+        std::lock_guard<std::mutex> lock(scenesMutex);
+
+        // free up the models
+        for (Model3D* model : scenes[sceneIndex]) {
+            model->deleteVAO();
+            delete model;
+
+            scenes[sceneIndex].clear();
+        }
     }
 
-    scenes[sceneIndex].clear();
-
-    std::lock_guard<std::mutex> lock(receivedScenesMutex);
-        
-    std::erase_if(receivedScenes, 
-        [sceneIndex](const NetworkSceneData scene) {
-            // if scene is found, return true to delete
-            return scene.sceneID == sceneIndex + 1;
-        }
-    );
-    
+    {
+        std::lock_guard<std::mutex> lock(receivedScenesMutex);
+        std::erase_if(receivedScenes,
+            [sceneIndex](const NetworkSceneData scene) {
+                // if scene is found, return true to delete
+                return scene.sceneID == sceneIndex + 1;
+            }
+        );
+    }
 }
 
 
@@ -625,11 +739,10 @@ int main()
     //}
 
     ////////////////////////////////////////////////////////////////////////////
+    // 
+    // Network Thread
     //
-    // SCENE LOAD PROGRESS BAR AND UI
-    //
-    /////////////////////////////////////////////////////////////////////////////
-
+    ////////////////////////////////////////////////////////////////////////////
     NetworkProgress networkProgress;
 
     std::mutex receivedScenesMutex;
@@ -638,22 +751,9 @@ int main()
     std::vector<NetworkSceneData> receivedScenes;
     std::vector<NetworkModelObjectData> receivedModelObjects;
 
-    UIHandler* ui = new UIHandler(window, networkProgress);
 
-    ui->getSceneBarUI()->setOnUnloadScene([&](int sceneIndex){
-            unloadSceneData(sceneIndex, receivedScenes, receivedScenesMutex);
-        }
-    );
-
-    
     std::atomic<bool> networkFinished{ false };
     std::atomic<bool> networkSucceeded{ false };
-    
-    ////////////////////////////////////////////////////////////////////////////
-    // 
-    // Network Thread
-    //
-    ////////////////////////////////////////////////////////////////////////////
 
     std::vector<std::thread> networkThreads;
 
@@ -663,101 +763,95 @@ int main()
 
     for (size_t i = 0; i < SCENE_COUNT; ++i)
     {
-        networkThreads.emplace_back([&, i]()
-            {
-                // Create a separate client/socket for this thread
-                NetworkClient client;
+        //networkThreads.emplace_back([&, i]()
+        //    {
+        //        // Create a separate client/socket for this thread
+        //        NetworkClient client;
 
-                // Initialize Winsock
-                if (!client.Initialize())
-                {
-                    glfwTerminate();
-                    return -1;
-                }
+        //        // Initialize Winsock
+        //        if (!client.Initialize())
+        //        {
+        //            glfwTerminate();
+        //            return -1;
+        //        }
 
-                // Connect to server
-                if (!client.ConnectToServer("127.0.0.1", 8080))
-                {
-                    client.Shutdown();
-                    glfwTerminate();
-                    return -1;
-                }
+        //        // Connect to server
+        //        if (!client.ConnectToServer("127.0.0.1", 8080))
+        //        {
+        //            client.Shutdown();
+        //            glfwTerminate();
+        //            return -1;
+        //        }
 
-                SceneProgress& sceneProgress = networkProgress.scenes[i];
+        //        SceneProgress& sceneProgress = networkProgress.scenes[i];
 
-                sceneProgress.bytesReceived.store(0);
-                sceneProgress.totalBytes.store(0);
-                sceneProgress.completed.store(false);
-                sceneProgress.failed.store(false);
+        //        sceneProgress.bytesReceived.store(0);
+        //        sceneProgress.totalBytes.store(0);
+        //        sceneProgress.completed.store(false);
+        //        sceneProgress.failed.store(false);
 
-                const std::string sceneID = std::to_string(i + 1);
+        //        const std::string sceneID = std::to_string(i + 1);
 
-                if (!client.SendMessage(
-                    MessageType::REQUEST_SCENE,
-                    sceneID))
-                {
-                    sceneProgress.failed.store(true);
-                    networkSucceeded.store(false);
-                    client.Shutdown();
-                    return -1;
-                }
+        //        if (!client.SendMessage(
+        //            MessageType::REQUEST_SCENE,
+        //            sceneID))
+        //        {
+        //            sceneProgress.failed.store(true);
+        //            networkSucceeded.store(false);
+        //            client.Shutdown();
+        //            return -1;
+        //        }
 
-                std::vector<NetworkSceneData> currentScene;
+        //        std::vector<NetworkSceneData> currentScene;
 
-                if (!client.ReceiveSceneData(
-                    currentScene,
-                    [&sceneProgress](uint32_t received, uint32_t total)
-                    {
-                        sceneProgress.bytesReceived.store(received);
-                        sceneProgress.totalBytes.store(total);
-                    }))
-                {
-                    sceneProgress.failed.store(true);
-                    networkSucceeded.store(false);
-                    client.Shutdown();
-                    return -1;
-                }
+        //        if (!client.ReceiveSceneData(
+        //            currentScene,
+        //            [&sceneProgress](uint32_t received, uint32_t total)
+        //            {
+        //                sceneProgress.bytesReceived.store(received);
+        //                sceneProgress.totalBytes.store(total);
+        //            }))
+        //        {
+        //            sceneProgress.failed.store(true);
+        //            networkSucceeded.store(false);
+        //            client.Shutdown();
+        //            return -1;
+        //        }
 
-                {
-                    std::lock_guard<std::mutex> lock(receivedScenesMutex);
+        //        {
+        //            std::lock_guard<std::mutex> lock(receivedScenesMutex);
 
-                    for (const NetworkSceneData& scene : currentScene)
-                    {
-                        
-                        
-                        // Iterate through models belonging to this scene
-                        for (const NetworkModelData& model : scene.models)
-                        {
+        //            for (const NetworkSceneData& scene : currentScene)
+        //            {
+        //                
 
-                            std::cout << "\nReceived model: " << model.modelPath << std::endl;
-
-                            std::cout << "Received vertex data size: "
-                                << model.fullVertexData.size() << std::endl;
-
-                            std::cout << "Received vertex count: "
-                                << model.fullVertexData.size() / 8 << std::endl;
-                            std::cout << "Position: "
-                                << model.positionX << ", "
-                                << model.positionY << ", "
-                                << model.positionZ << std::endl;
-                            
-                            addModelToScene(model.fullVertexData, scene.sceneID-1, glm::vec3(model.positionX, model.positionY, model.positionZ));
-                            
-                        }
-                    }
+        //                // Iterate through models belonging to this scene
+        //                for (const NetworkModelData& model : scene.models)
+        //                {
+        //                    std::cout << "Position: "
+        //                        << model.positionX << ", "
+        //                        << model.positionY << ", "
+        //                        << model.positionZ << std::endl;
+        //                    
+        //                    addModelToScene(model.fullVertexData, scene.sceneID-1, glm::vec3(model.positionX, model.positionY, model.positionZ));
+        //                    
+        //                }
+        //            }
 
 
-                    receivedScenes.insert(
-                        receivedScenes.end(),
-                        currentScene.begin(),
-                        currentScene.end());
-                    
-                }
+        //            receivedScenes.insert(
+        //                receivedScenes.end(),
+        //                currentScene.begin(),
+        //                currentScene.end());
+        //            
+        //        }
 
-                sceneProgress.completed.store(true);
+        //        sceneProgress.completed.store(true);
 
-                client.Shutdown();
-            });
+        //        client.Shutdown();
+        //    });
+
+        loadSceneData(i, networkProgress, receivedScenes, receivedScenesMutex, networkThreads, networkSucceeded);
     }
 
     networkFinished.store(true);
@@ -792,6 +886,27 @@ int main()
 
 
 ////////////////////////////////////
+
+    ////////////////////////////////////////////////////////////////////////////
+    //
+    // SCENE LOAD PROGRESS BAR AND UI
+    //
+    /////////////////////////////////////////////////////////////////////////////
+
+
+    UIHandler* ui = new UIHandler(window, networkProgress);
+
+    ui->getSceneBarUI()->setOnUnloadScene([&](int sceneIndex) {
+        unloadSceneData(sceneIndex, receivedScenes, receivedScenesMutex);
+        }
+    );
+
+    ui->getSceneBarUI()->setOnLoadScene([&](int sceneIndex) {
+        loadSceneData(sceneIndex, networkProgress, receivedScenes, receivedScenesMutex, networkThreads, networkSucceeded);
+        }
+    );
+
+
     double previousTime = glfwGetTime();
     int frameCount = 0;
     int FPS = 0;
@@ -903,7 +1018,7 @@ int main()
                 models++;
             }
         }
-        //std::cout << "Models Drawn: " << models << std::endl;
+        /*std::cout << "Models Drawn: " << models << std::endl;*/
         ui->Draw();
 
         /* Swap front and back buffers */
