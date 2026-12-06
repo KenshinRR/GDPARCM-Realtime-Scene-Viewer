@@ -91,7 +91,10 @@ PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, fal
 std::vector<std::vector<Model3D*>> scenes(5);
 std::mutex scenesMutex;
 
+// WINDOW
+GLFWwindow* window;
 
+std::atomic<bool> fatalNetworkError = false;
 
 std::vector<GLfloat> getFullVertexData(std::string fileName) {
     std::string path = fileName;
@@ -388,16 +391,16 @@ void loadSceneData(int sceneIndex,
             // Initialize Winsock
             if (!client.Initialize())
             {
-                glfwTerminate();
-                return -1;
+                fatalNetworkError.store(true);
+                return;
             }
 
             // Connect to server
             if (!client.ConnectToServer("127.0.0.1", 8080))
             {
-                client.Shutdown();
-                glfwTerminate();
-                return -1;
+                client.Shutdown(); 
+                fatalNetworkError.store(true);
+                return;
             }
 
             const std::string sceneID = std::to_string(sceneIndex + 1);
@@ -409,7 +412,8 @@ void loadSceneData(int sceneIndex,
                 sceneProgress.failed.store(true);
                 networkSucceeded.store(false);
                 client.Shutdown();
-                return -1;
+                glfwSetWindowShouldClose(window, true);
+                return;
             }
 
             std::vector<NetworkSceneData> currentScene;
@@ -425,7 +429,8 @@ void loadSceneData(int sceneIndex,
                 sceneProgress.failed.store(true);
                 networkSucceeded.store(false);
                 client.Shutdown();
-                return -1;
+                glfwSetWindowShouldClose(window, true);
+                return;
             }
 
             {
@@ -616,7 +621,7 @@ int main()
     if (!glfwInit())
         return -1;
 
-    GLFWwindow* window =
+    window =
         glfwCreateWindow(800, 600, "OpenGL", nullptr, nullptr);
 
     if (!window)
@@ -630,34 +635,6 @@ int main()
     gladLoadGL();
 
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-
-
-    stbi_set_flip_vertically_on_load(true);
-
-    //      LOADING THE OBJECTS
-    //textures
-    /*std::vector<GLuint> vecTextures;
-    std::vector<const char*> texturePaths;
-    texturePaths.push_back("3D/CamoStellarJet.png");
-    texturePaths.push_back("3D/MicroRecon.png");
-    texturePaths.push_back("3D/DualStriker.png");
-    texturePaths.push_back("3D/GalactixRacer.png");
-    texturePaths.push_back("3D/InfraredFurtive.png");
-    texturePaths.push_back("3D/RedFighter.png");
-    texturePaths.push_back("3D/Transtellar.png");
-
-    for (const char* texturePath : texturePaths) {
-        vecTextures.push_back(createTexture(texturePath));
-    }*/
-
-   
-
-    /*addModelToScene("3D/CamoStellarJet.obj", 0, { 0, 0, -10 });
-    addModelToScene("3D/MicroRecon.obj", 1, { 0, 0, -10 });
-    addModelToScene("3D/RedFighter.obj", 2, { 0, 0, -5 });
-    addModelToScene("3D/Transtellar.obj", 3, { 0, 0, -2 });
-    addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });*/
-
 
     stbi_set_flip_vertically_on_load(true);
 
@@ -715,29 +692,6 @@ int main()
         GL_ONE_MINUS_SRC_ALPHA); //destination factor or background layer
     //same as Cfinal = Cf(Af) + Cb(1 - Af)
 
-
-
-    // Networking //
-    // 
-    // Create network client
-
-    //NetworkClient client;
-
-    //// Initialize Winsock
-    //if (!client.Initialize())
-    //{
-    //    glfwTerminate();
-    //    return -1;
-    //}
-
-    //// Connect to server
-    //if (!client.ConnectToServer("127.0.0.1", 8080))
-    //{
-    //    client.Shutdown();
-    //    glfwTerminate();
-    //    return -1;
-    //}
-
     ////////////////////////////////////////////////////////////////////////////
     // 
     // Network Thread
@@ -763,94 +717,6 @@ int main()
 
     for (size_t i = 0; i < SCENE_COUNT; ++i)
     {
-        //networkThreads.emplace_back([&, i]()
-        //    {
-        //        // Create a separate client/socket for this thread
-        //        NetworkClient client;
-
-        //        // Initialize Winsock
-        //        if (!client.Initialize())
-        //        {
-        //            glfwTerminate();
-        //            return -1;
-        //        }
-
-        //        // Connect to server
-        //        if (!client.ConnectToServer("127.0.0.1", 8080))
-        //        {
-        //            client.Shutdown();
-        //            glfwTerminate();
-        //            return -1;
-        //        }
-
-        //        SceneProgress& sceneProgress = networkProgress.scenes[i];
-
-        //        sceneProgress.bytesReceived.store(0);
-        //        sceneProgress.totalBytes.store(0);
-        //        sceneProgress.completed.store(false);
-        //        sceneProgress.failed.store(false);
-
-        //        const std::string sceneID = std::to_string(i + 1);
-
-        //        if (!client.SendMessage(
-        //            MessageType::REQUEST_SCENE,
-        //            sceneID))
-        //        {
-        //            sceneProgress.failed.store(true);
-        //            networkSucceeded.store(false);
-        //            client.Shutdown();
-        //            return -1;
-        //        }
-
-        //        std::vector<NetworkSceneData> currentScene;
-
-        //        if (!client.ReceiveSceneData(
-        //            currentScene,
-        //            [&sceneProgress](uint32_t received, uint32_t total)
-        //            {
-        //                sceneProgress.bytesReceived.store(received);
-        //                sceneProgress.totalBytes.store(total);
-        //            }))
-        //        {
-        //            sceneProgress.failed.store(true);
-        //            networkSucceeded.store(false);
-        //            client.Shutdown();
-        //            return -1;
-        //        }
-
-        //        {
-        //            std::lock_guard<std::mutex> lock(receivedScenesMutex);
-
-        //            for (const NetworkSceneData& scene : currentScene)
-        //            {
-        //                
-
-        //                // Iterate through models belonging to this scene
-        //                for (const NetworkModelData& model : scene.models)
-        //                {
-        //                    std::cout << "Position: "
-        //                        << model.positionX << ", "
-        //                        << model.positionY << ", "
-        //                        << model.positionZ << std::endl;
-        //                    
-        //                    addModelToScene(model.fullVertexData, scene.sceneID-1, glm::vec3(model.positionX, model.positionY, model.positionZ));
-        //                    
-        //                }
-        //            }
-
-
-        //            receivedScenes.insert(
-        //                receivedScenes.end(),
-        //                currentScene.begin(),
-        //                currentScene.end());
-        //            
-        //        }
-
-        //        sceneProgress.completed.store(true);
-
-        //        client.Shutdown();
-        //    });
-
         loadSceneData(i, networkProgress, receivedScenes, receivedScenesMutex, networkThreads, networkSucceeded);
     }
 
@@ -913,6 +779,11 @@ int main()
 
     while (!glfwWindowShouldClose(window))
     {
+        if (fatalNetworkError.load())
+        {
+            glfwSetWindowShouldClose(window, true);
+        }
+
         frameCount++;
 
         double currentTime = glfwGetTime();
@@ -1056,5 +927,6 @@ int main()
         scene.clear();
     }
 
+    glfwSetWindowShouldClose(window, true);
     glfwTerminate();
 }
