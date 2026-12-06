@@ -14,6 +14,9 @@ public:
     bool checkAllScenes();
     void setLoadAll(bool cond);
     bool getLoadAll();
+
+    void setShouldRender(bool cond);
+    bool getShouldRender();
 private:
     SceneManager();
     ~SceneManager();
@@ -24,5 +27,6 @@ public:
     std::vector<bool> sceneLoadState;
     int sceneToShow = 0;
     bool loadAll = false;
+    bool shouldRender = false;
 };
 

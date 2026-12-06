@@ -998,25 +998,27 @@ int main()
 
             // STEP 2: Mutex is now released.
             // Perform OpenGL operations outside the lock.
+            if (SceneManager::getInstance().getShouldRender()) {
+                for (Model3D* model : modelsToRender)
+                {
+                    model->initialize();
 
-            for (Model3D* model : modelsToRender)
-            {
-                model->initialize();
+                    Shader* shader = model->getShader();
 
-                Shader* shader = model->getShader();
+                    shader->use();
 
-                shader->use();
+                    Unerca.perfromSpecifics(shader);
 
-                Unerca.perfromSpecifics(shader);
+                    dirLight.attachSpecifics(shader);
+                    pointLight.attachSpecifics(shader);
 
-                dirLight.attachSpecifics(shader);
-                pointLight.attachSpecifics(shader);
 
-                
-                model->draw();
+                    model->draw();
 
-                models++;
+                    models++;
+                }
             }
+            
         }
         /*std::cout << "Models Drawn: " << models << std::endl;*/
         ui->Draw();
