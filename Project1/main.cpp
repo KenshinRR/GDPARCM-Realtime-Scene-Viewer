@@ -724,10 +724,18 @@ int main()
                     for (const NetworkSceneData& scene : currentScene)
                     {
                         
-
+                        
                         // Iterate through models belonging to this scene
                         for (const NetworkModelData& model : scene.models)
                         {
+
+                            std::cout << "\nReceived model: " << model.modelPath << std::endl;
+
+                            std::cout << "Received vertex data size: "
+                                << model.fullVertexData.size() << std::endl;
+
+                            std::cout << "Received vertex count: "
+                                << model.fullVertexData.size() / 8 << std::endl;
                             std::cout << "Position: "
                                 << model.positionX << ", "
                                 << model.positionY << ", "
@@ -889,12 +897,13 @@ int main()
                 dirLight.attachSpecifics(shader);
                 pointLight.attachSpecifics(shader);
 
+                
                 model->draw();
 
                 models++;
             }
         }
-        std::cout << "Models Drawn: " << models << std::endl;
+        //std::cout << "Models Drawn: " << models << std::endl;
         ui->Draw();
 
         /* Swap front and back buffers */
