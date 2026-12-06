@@ -51,7 +51,7 @@ void main()
 
 	//multiply the attenuation to the sum of the diffuse, ambientCol, and specColor to implement it
 	//FragColor = vec4(diffuse + ambientCol + specColor,1.0) * texture(tex0, texCoord);
-	FragColor = vec4(result, 1.0)  * texture(tex0, texCoord);;
+	FragColor = vec4(result, 1.0);
 }
 
 
