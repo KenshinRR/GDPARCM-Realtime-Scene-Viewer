@@ -89,7 +89,7 @@ bool rightMouseButton = false;
 //      CAMERA
 PerspectiveCamera Unerca({ 0,0,0 }, WorldUp, Front, 60.f, height, width, 50, false);//First person view
 std::vector<std::vector<Model3D*>> scenes(5);
-
+std::mutex scenesMutex;
 
 
 
@@ -322,7 +322,7 @@ std::vector<GLuint> createVAOandVBO(std::vector<GLfloat> fullVertexData) {
 }
 
 void addModelToScene(
-    std::string path,
+    std::vector<GLfloat>fullVertexData,
     int sceneToPutModelInto,
     glm::vec3 position
 )
@@ -330,7 +330,7 @@ void addModelToScene(
     if (sceneToPutModelInto < 0 || sceneToPutModelInto >= scenes.size())
         return;
 
-    std::vector<GLfloat> fullVertexData = getFullVertexData(path);
+    //std::vector<GLfloat> fullVertexData = getFullVertexData(path);
 
     Model3D* model = new Model3D(
         position,
@@ -340,9 +340,19 @@ void addModelToScene(
         0.0f
     );
 
-    model->initVAO();
+    std::cout << "Adding model to scene: "
+        << sceneToPutModelInto << std::endl;
 
-    scenes[sceneToPutModelInto].push_back(model);
+    std::cout << "Vertex data size: "
+        << fullVertexData.size() << std::endl;
+
+    std::cout << "Vertex count: "
+        << fullVertexData.size() / 8 << std::endl;
+    std::lock_guard<std::mutex> lock(scenesMutex);
+    {
+        
+        scenes[sceneToPutModelInto].push_back(model);
+    }
 }
 
 void on_mouse_click(GLFWwindow* window, int button, int action, int mods) {
@@ -456,8 +466,8 @@ void processInput(GLFWwindow* window)
 
     if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
         SceneManager::getInstance().setScene(4);
-    if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)
-        addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
+    /*if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)*/
+        //addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
     //std::cout << "Current scene: " << sceneToShow << std::endl;
 }
 
@@ -505,6 +515,9 @@ int main()
     glfwMakeContextCurrent(window);
     gladLoadGL();
 
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+
+
     stbi_set_flip_vertically_on_load(true);
 
     //      LOADING THE OBJECTS
@@ -525,11 +538,11 @@ int main()
 
    
 
-    addModelToScene("3D/CamoStellarJet.obj", 0, { 0, 0, -10 });
+    /*addModelToScene("3D/CamoStellarJet.obj", 0, { 0, 0, -10 });
     addModelToScene("3D/MicroRecon.obj", 1, { 0, 0, -10 });
     addModelToScene("3D/RedFighter.obj", 2, { 0, 0, -5 });
     addModelToScene("3D/Transtellar.obj", 3, { 0, 0, -2 });
-    addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });
+    addModelToScene("3D/RedFighter.obj", 4, { 3, 0, -10 });*/
 
 
     stbi_set_flip_vertically_on_load(true);
@@ -708,10 +721,29 @@ int main()
                 {
                     std::lock_guard<std::mutex> lock(receivedScenesMutex);
 
+                    for (const NetworkSceneData& scene : currentScene)
+                    {
+                        
+
+                        // Iterate through models belonging to this scene
+                        for (const NetworkModelData& model : scene.models)
+                        {
+                            std::cout << "Position: "
+                                << model.positionX << ", "
+                                << model.positionY << ", "
+                                << model.positionZ << std::endl;
+                            
+                            addModelToScene(model.fullVertexData, scene.sceneID-1, glm::vec3(model.positionX, model.positionY, model.positionZ));
+                            
+                        }
+                    }
+
+
                     receivedScenes.insert(
                         receivedScenes.end(),
                         currentScene.begin(),
                         currentScene.end());
+                    
                 }
 
                 sceneProgress.completed.store(true);
@@ -801,48 +833,68 @@ int main()
         //updating the point light position
         pointLight.setPosition(cameraPos + Front);
         pointLight.setBrightness(brightness);
-        int test = SceneManager::getInstance().getScene();
+        
+        int models = 0;
 
-        if (SceneManager::getInstance().getScene() >= 0 
-            && SceneManager::getInstance().getScene() < scenes.size() 
-            && SceneManager::getInstance().getSceneLoadState(SceneManager::getInstance().getScene()))
+        int currentScene = SceneManager::getInstance().getScene();
+
+        if (currentScene >= 0 &&
+            currentScene < scenes.size() &&
+            SceneManager::getInstance().getSceneLoadState(currentScene))
         {
-            if (SceneManager::getInstance().checkAllScenes() && SceneManager::getInstance().getLoadAll()) {
-                // Render ALL scenes
-                for (const auto& scene : scenes)
+            std::vector<Model3D*> modelsToRender;
+
+            bool renderAll =
+                SceneManager::getInstance().checkAllScenes() &&
+                SceneManager::getInstance().getLoadAll();
+
+            // STEP 1: Access scenes safely
+            {
+                std::lock_guard<std::mutex> lock(scenesMutex);
+
+                if (renderAll)
                 {
-                    for (Model3D* model : scene)
+                    // Collect models from every scene
+                    for (const auto& scene : scenes)
                     {
-                        model->getShader()->use();
-
-                        Unerca.perfromSpecifics(model->getShader());
-
-                        dirLight.attachSpecifics(model->getShader());
-                        pointLight.attachSpecifics(model->getShader());
-
-                        model->draw();
+                        for (Model3D* model : scene)
+                        {
+                            modelsToRender.push_back(model);
+                        }
+                    }
+                }
+                else
+                {
+                    // Collect models from the selected scene
+                    for (Model3D* model : scenes[currentScene])
+                    {
+                        modelsToRender.push_back(model);
                     }
                 }
             }
-            else {
-                if (!scenes[SceneManager::getInstance().getScene()].empty())
-                {
-                    for (Model3D* model : scenes[SceneManager::getInstance().getScene()])
-                    {
-                        model->getShader()->use();
 
-                        Unerca.perfromSpecifics(model->getShader());
+            // STEP 2: Mutex is now released.
+            // Perform OpenGL operations outside the lock.
 
-                        dirLight.attachSpecifics(model->getShader());
-                        pointLight.attachSpecifics(model->getShader());
+            for (Model3D* model : modelsToRender)
+            {
+                model->initialize();
 
-                        model->draw();
-                    }
-                }
+                Shader* shader = model->getShader();
+
+                shader->use();
+
+                Unerca.perfromSpecifics(shader);
+
+                dirLight.attachSpecifics(shader);
+                pointLight.attachSpecifics(shader);
+
+                model->draw();
+
+                models++;
             }
-            
         }
-
+        std::cout << "Models Drawn: " << models << std::endl;
         ui->Draw();
 
         /* Swap front and back buffers */

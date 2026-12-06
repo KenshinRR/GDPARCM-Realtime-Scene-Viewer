@@ -14,7 +14,8 @@ Model3D::Model3D(glm::vec3 position,
     /* Initialize the identity matrix */
     this->identity_matrix4 = glm::mat4(1.0f);
 
-    this->shaderProg = new Shader(vertexPath, fragmentPath);
+    this->vertexPath = vertexPath;
+    this->fragmentPath = fragmentPath;
 }
 
 Model3D::Model3D(glm::vec3 position,
@@ -33,7 +34,8 @@ Model3D::Model3D(glm::vec3 position,
 
     this->fullVertexData = fullVertexData;
 
-    this->shaderProg = new Shader(vertexPath, fragmentPath);
+    this->vertexPath = vertexPath;
+    this->fragmentPath = fragmentPath;
 }
 
 void Model3D::draw()
@@ -78,7 +80,7 @@ void Model3D::draw()
     glBindVertexArray(this->VAO);
 
     //drawing
-    glDrawArrays(GL_TRIANGLES, 0, this->fullVertexData.size() / 14);
+    glDrawArrays(GL_TRIANGLES, 0, this->fullVertexData.size() / 8);
 }
 
 void Model3D::draw(Shader* shaderProgB, GLuint* VAOB, std::vector<GLfloat>* fullVertexDataB)
@@ -123,7 +125,7 @@ void Model3D::draw(Shader* shaderProgB, GLuint* VAOB, std::vector<GLfloat>* full
     glBindVertexArray(*VAOB);
 
     //drawing
-    glDrawArrays(GL_TRIANGLES, 0, fullVertexDataB->size() / 14);
+    glDrawArrays(GL_TRIANGLES, 0, fullVertexDataB->size() / 8);
 }
 
 void Model3D::rotate(char axis, char direction)
@@ -165,7 +167,7 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8 * sizeof(float),
         (void*)0
 
     );
@@ -178,7 +180,7 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8 * sizeof(float),
         (void*)litPtr
 
     );
@@ -191,40 +193,51 @@ void Model3D::initVAO()
         GL_FLOAT,
         GL_FALSE,
 
-        14 * sizeof(float),
+        8* sizeof(float),
         (void*)uvPtr
     );
     glEnableVertexAttribArray(2);
 
-    //tangent point
-    GLintptr tangentPtr = 8 * sizeof(float);
-    glVertexAttribPointer(
-        3, //3 == tangent
-        3, //T (XYZ)
-        GL_FLOAT,
-        GL_FALSE,
-        14 * sizeof(float),
-        (void*)tangentPtr
-    );
-    glEnableVertexAttribArray(3);
+    ////tangent point
+    //GLintptr tangentPtr = 8 * sizeof(float);
+    //glVertexAttribPointer(
+    //    3, //3 == tangent
+    //    3, //T (XYZ)
+    //    GL_FLOAT,
+    //    GL_FALSE,
+    //    14 * sizeof(float),
+    //    (void*)tangentPtr
+    //);
+    //glEnableVertexAttribArray(3);
 
-    //bitangent 
-    GLintptr bitangentPtr = 11 * sizeof(float);
-    glVertexAttribPointer(
-        4, //4 == bitangent
-        3, //B(XYZ)
-        GL_FLOAT,
-        GL_FALSE,
-        14 * sizeof(float),
-        (void*)bitangentPtr
-    );
-    glEnableVertexAttribArray(4);
+    ////bitangent 
+    //GLintptr bitangentPtr = 11 * sizeof(float);
+    //glVertexAttribPointer(
+    //    4, //4 == bitangent
+    //    3, //B(XYZ)
+    //    GL_FLOAT,
+    //    GL_FALSE,
+    //    14 * sizeof(float),
+    //    (void*)bitangentPtr
+    //);
+    //glEnableVertexAttribArray(4);
 }
 
 void Model3D::deleteVAO()
 {
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
+}
+
+void Model3D::initialize()
+{
+    if (!initialized)
+    {
+        shaderProg = new Shader(vertexPath, fragmentPath);
+        initVAO();
+        
+        initialized = true;
+    }
 }
 
 void Model3D::setFullVertexData(std::vector<GLfloat> fullVertexData)
