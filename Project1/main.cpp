@@ -841,7 +841,7 @@ int main()
             bool renderAll =
                 SceneManager::getInstance().checkAllScenes() &&
                 SceneManager::getInstance().getLoadAll();
-            std::cout <<"are we asking to render all?" << renderAll << std::endl;
+            //std::cout <<"are we asking to render all?" << renderAll << std::endl;
             // STEP 1: Access scenes safely
             {
                 std::lock_guard<std::mutex> lock(scenesMutex);

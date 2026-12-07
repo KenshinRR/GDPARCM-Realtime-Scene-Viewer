@@ -57,6 +57,22 @@ void SceneInitializer::InitializeScene_1()
         networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
     }
+    
+    // Loading in the heavier models
+    for (int i = 7; i < 11; i++)
+    {
+        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        NetworkModelData networkModel;
+        networkModel.modelPath = _models[i].modelName;
+        networkModel.texturePath = _models[i].texturePath;
+        networkModel.fullVertexData = _models[i].fullVertexData;
+
+        networkModels.push_back(networkModel);
+
+        networkModels[i - 4].positionX = -3 + (i - 6) / 2;
+        networkModels[i - 4].positionY = 0 + (i - 6) / 2;
+        networkModels[i - 4].positionZ = -1 + (i - 6) / 2;
+    }
 
     std::cout << "Setting Positions of Scene 1!\n";
     //new stuff
@@ -108,6 +124,20 @@ void SceneInitializer::InitializeScene_2()
         networkModel.texturePath = _models[i + 3].texturePath;
         networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
+    }
+
+    // Loading in the 6 armadillos
+    for (int i = 0; i < 6; i++)
+    {
+        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        NetworkModelData networkModel;
+        networkModel.modelPath = _models[7].modelName;
+        networkModel.texturePath = _models[7].texturePath;
+        networkModel.fullVertexData = _models[7].fullVertexData;
+
+        networkModels.push_back(networkModel);
+
+        networkModels[networkModels.size() - 1].positionX = -3 + (i + 1) / 2;
     }
 
     std::cout << "Setting Positions of Scene 2!\n";
@@ -175,6 +205,20 @@ void SceneInitializer::InitializeScene_3()
         networkModel.texturePath = _models[i].texturePath;
         networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
+    }
+
+    // Loading in the multiple teapots
+    for (int i = 0; i < 10; i++)
+    {
+        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        NetworkModelData networkModel;
+        networkModel.modelPath = _models[8].modelName;
+        networkModel.texturePath = _models[8].texturePath;
+        networkModel.fullVertexData = _models[8].fullVertexData;
+
+        networkModels.push_back(networkModel);
+
+        networkModels[networkModels.size() - 1].positionX = -6 + (i + 1) / 2;
     }
 
     // Setting Positions
@@ -250,6 +294,21 @@ void SceneInitializer::InitializeScene_4()
         networkModel.texturePath = _models[i - indexReseter].texturePath;
         networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
+    }
+
+    // Loading in the multiple statues
+    for (int i = 0; i < 8; i++)
+    {
+        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        NetworkModelData networkModel;
+        networkModel.modelPath = _models[9].modelName;
+        networkModel.texturePath = _models[9].texturePath;
+        networkModel.fullVertexData = _models[9].fullVertexData;
+
+        networkModels.push_back(networkModel);
+
+        networkModels[networkModels.size() - 1].positionY = -4 + (i + 1) / 8;
+        networkModels[networkModels.size() - 1].positionX = -3 + (i + 1) / 8;
     }
 
     // Setting positions
@@ -344,6 +403,21 @@ void SceneInitializer::InitializeScene_5()
         networkModel.texturePath = _models[i].texturePath;
         networkModel.fullVertexData = _models[i].fullVertexData;
         networkModels.push_back(networkModel);
+    }
+
+    for (int i = 0; i < 8; i++)
+    {
+        int indexReseter = 0;
+        if (i > 3) indexReseter = 4;
+        std::vector<NetworkModelObjectData> _models = ModelLoader::getInstance().getModels();
+        NetworkModelData networkModel;
+        networkModel.modelPath = _models[i + 7 - indexReseter].modelName;
+        networkModel.texturePath = _models[i + 7 - indexReseter].texturePath;
+        networkModel.fullVertexData = _models[i + 7 - indexReseter].fullVertexData;
+
+        networkModels.push_back(networkModel);
+
+        networkModels[networkModels.size() - 1].positionX = -6 + (i + 1) / 2;
     }
 
     // Setting positions
