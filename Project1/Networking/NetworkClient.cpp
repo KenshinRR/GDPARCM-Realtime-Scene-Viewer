@@ -140,6 +140,7 @@ bool NetworkClient::ConnectToServer(
     if (result != 1)
     {
         cout << "Invalid IP address!\n";
+        cout << "Closing program...\n";
         closesocket(clientSocket);
         clientSocket = INVALID_SOCKET;
         return false;
@@ -158,6 +159,7 @@ bool NetworkClient::ConnectToServer(
         cout << "Connection failed! Error: "
             << WSAGetLastError() << endl;
 
+        cout << "Closing program...\n";
         closesocket(clientSocket);
         clientSocket = INVALID_SOCKET;
         return false;
